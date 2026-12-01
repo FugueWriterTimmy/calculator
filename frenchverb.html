@@ -63,62 +63,62 @@ function conjPS(ps) {
   if (!ps) return ['—', '—', '—', '—', '—', '—'];
   if (ps.endsWith('a')) {
     const b = ps.slice(0, -1);
-    return [b + 'ai', b + 'as', b + 'a', b + 'âmes', b + 'âtes', b + 'èrent'];
+    const b3p = b.replace(/ge$/, 'g').replace(/ç$/, 'c');
+    return [b + 'ai', b + 'as', b + 'a', b + 'âmes', b + 'âtes', b3p + 'èrent'];
   }
   const v = ps.slice(-1), b = ps.slice(0, -1);
   const circ = { i: 'î', u: 'û', in: 'în' }[v] || v;
   return [b + v + 's', b + v + 's', b + v + 't', b + circ + 'mes', b + circ + 'tes', b + v + 'rent'];
 }
 
+
 function run() {
   const inf = document.getElementById('inf').value.trim().toLowerCase();
   const auxType = document.getElementById('aux').value;
   if (!inf) return;
 
+  // Automatic spelling rule for -ger (g -> ge) and -cer (c -> ç) before 'a' or 'o'
+  const isGER = inf.endsWith('ger');
+  const isCER = inf.endsWith('cer');
+  const ortho = (stem, end) => {
+    if (/^[aoâ]/.test(end)) {
+      if (isGER && stem.endsWith('g')) return stem + 'e' + end;
+      if (isCER && stem.endsWith('c')) return stem.slice(0, -1) + 'ç' + end;
+    }
+    return stem + end;
+  };
+
   const isER = inf.endsWith('er') && inf !== 'aller';
   const isIR2 = inf.endsWith('ir');
-  const defBase = isER ? inf.slice(0, -2) : inf.endsWith('re') ? inf.slice(0, -2) : inf.slice(0, -2);
+  const defBase = inf.slice(0, -2);
 
   const s1 = document.getElementById('s1').value.trim() || (isIR2 ? defBase + 'i' : defBase);
   const s2 = document.getElementById('s2').value.trim() || (isIR2 ? defBase + 'iss' : s1);
   const s3 = document.getElementById('s3').value.trim() || s2;
   const fut = document.getElementById('fut').value.trim() || (inf.endsWith('e') ? inf.slice(0, -1) : inf);
-  const psRaw = document.getElementById('ps').value.trim() || (isER ? defBase + 'a' : isIR2 ? defBase + 'i' : defBase + 'u');
+  const psRaw = document.getElementById('ps').value.trim() || (isER ? ortho(defBase, 'a') : isIR2 ? defBase + 'i' : defBase + 'u');
   const pp = document.getElementById('pp').value.trim() || (isER ? defBase + 'é' : isIR2 ? defBase + 'i' : defBase + 'u');
 
-  // Present Indicative
   const pres = isER && !document.getElementById('s1').value.trim()
-    ? [s1 + 'e', s1 + 'es', s1 + 'e', s2 + 'ons', s2 + 'ez', s3 + 'ent']
-    : [
-        s1 + 's',
-        s1 + 's',
-        /[td]$/.test(s1) ? s1 : s1 + 't',
-        s2 + 'ons',
-        s2 + 'ez',
-        s3 + 'ent'
-      ];
+    ? [s1 + 'e', s1 + 'es', s1 + 'e', ortho(s2, 'ons'), s2 + 'ez', s3 + 'ent']
+    : [s1 + 's', s1 + 's', /[td]$/.test(s1) ? s1 : s1 + 't', ortho(s2, 'ons'), s2 + 'ez', s3 + 'ent'];
 
-  // Imperfect, Future, Conditional
-  const impf = ['ais', 'ais', 'ait', 'ions', 'iez', 'aient'].map(e => s2 + e);
+  const impf = ['ais', 'ais', 'ait', 'ions', 'iez', 'aient'].map(e => ortho(s2, e));
   const futF = ['ai', 'as', 'a', 'ons', 'ez', 'ont'].map(e => fut + e);
   const cond = ['ais', 'ais', 'ait', 'ions', 'iez', 'aient'].map(e => fut + e);
 
-  // Passé Simple & Imperfect Subjunctive (derived from 2s Passé Simple)
   const ps = conjPS(psRaw);
-  const psBase = ps[1].slice(0, -1); // e.g. parlas -> parla, bus -> bu
+  const psBase = ps[1].slice(0, -1);
   const v = psBase.slice(-1), b = psBase.slice(0, -1);
   const circ = { a: 'â', i: 'î', u: 'û' }[v] || v;
   const impSub = [psBase + 'sse', psBase + 'sses', b + circ + 't', psBase + 'ssions', psBase + 'ssiez', psBase + 'ssent'];
-
-  // Present Subjunctive (s3 for singular/3p, s2 for nous/vous)
   const presSub = [s3 + 'e', s3 + 'es', s3 + 'e', s2 + 'ions', s2 + 'iez', s3 + 'ent'];
 
-  // Imperative
   const impTu = isER ? pres[1].replace(/s$/, '') : pres[1];
   const imp = ['—', impTu, '—', pres[3], pres[4], '—'];
 
   const tenses = {
-    'Non-Finite': [`Infinitive: ${inf}`, `Participe Présent: ${s2}ant`, `Participe Passé: ${pp}`],
+    'Non-Finite': [`Infinitive: ${inf}`, `Participe Présent: ${ortho(s2, 'ant')}`, `Participe Passé: ${pp}`],
     'Présent': pres, 'Imparfait': impf, 'Passé Simple': ps,
     'Futur Simple': futF, 'Conditionnel Présent': cond,
     'Subjonctif Présent': presSub, 'Subjonctif Imparfait': impSub,
@@ -126,10 +126,7 @@ function run() {
   };
 
   for (const [k, aList] of Object.entries(AUX[auxType])) {
-    tenses[k] = aList.map((a, i) => {
-      const agree = auxType === 'être' && i >= 3 ? pp + 's' : pp;
-      return `${a} ${agree}`;
-    });
+    tenses[k] = aList.map((a, i) => `${a} ${auxType === 'être' && i >= 3 ? pp + 's' : pp}`);
   }
 
   document.getElementById('out').innerHTML = Object.entries(tenses).map(([name, forms]) => `
