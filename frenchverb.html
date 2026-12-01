@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>French Principal-Stem Conjugator</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 960px; margin: 20px auto; padding: 0 15px; background: #f8f9fa; color: #222; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  label { display: flex; flex-direction: column; font-size: 0.85em; font-weight: 600; }
+  input, select, button { margin-top: 4px; padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-size: 0.95em; }
+  button { background: #1d3557; color: #fff; font-weight: bold; cursor: pointer; border: none; grid-column: 1 / -1; padding: 10px; }
+  button:hover { background: #14243b; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 15px; margin-top: 20px; }
+  .card { background: #fff; padding: 12px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  h3 { margin: 0 0 8px; font-size: 1em; border-bottom: 1px solid #eee; padding-bottom: 4px; color: #1d3557; }
+  ul { list-style: none; padding: 0; margin: 0; font-size: 0.9em; }
+  li { display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px dashed #f0f0f0; }
+  span.p { color: #666; font-size: 0.85em; }
+</style>
+</head>
+<body>
+<h2>French Principal-Stem Conjugator</h2>
+<div class="controls">
+  <label>Infinitive *<input id="inf" value="boire" placeholder="e.g. parler, finir, boire"></label>
+  <label>Auxiliary *<select id="aux"><option value="avoir" selected>avoir</option><option value="être">être</option></select></label>
+  <label>1. Sg. Pres. Stem (je/tu/il)<input id="s1" value="boi" placeholder="Default: auto from inf"></label>
+  <label>2. Nous Pres. Stem (impf/part)<input id="s2" value="buv" placeholder="Default: same as Stem 1"></label>
+  <label>3. Ils Pres. Stem (pres subj)<input id="s3" value="boiv" placeholder="Default: same as Stem 1"></label>
+  <label>4. Future/Cond. Stem<input id="fut" value="boir" placeholder="Default: inf (minus -e)"></label>
+  <label>5. Passé Simple Stem + Vowel<input id="ps" value="bu" placeholder="e.g. parla, finit, bu, prit"></label>
+  <label>Past Participle<input id="pp" value="bu" placeholder="Default: auto (-é/-i/-u)"></label>
+  <button onclick="run()">Conjugate All Tenses & Moods</button>
+</div>
+<div id="out" class="grid"></div>
+
+<script>
+const P = ['je / j’', 'tu', 'il / elle / on', 'nous', 'vous', 'ils / elles'];
+const ELIDE = w => /^[aeiouhâêîôûéèëïü]/i.test(w);
+const fmtJe = w => (ELIDE(w) ? 'j’' : 'je ') + w;
+
+const AUX = {
+  avoir: {
+    'Passé Composé': ['ai', 'as', 'a', 'avons', 'avez', 'ont'],
+    'Plus-que-parfait': ['avais', 'avais', 'avait', 'avions', 'aviez', 'avaient'],
+    'Passé Antérieur': ['eus', 'eus', 'eut', 'eûmes', 'eûtes', 'eurent'],
+    'Futur Antérieur': ['aurai', 'auras', 'aura', 'aurons', 'aurez', 'auront'],
+    'Conditionnel Passé': ['aurais', 'aurais', 'aurait', 'aurions', 'auriez', 'auraient'],
+    'Subjonctif Passé': ['aie', 'aies', 'ait', 'ayons', 'ayez', 'aient'],
+    'Subj. Plus-que-parfait': ['eusse', 'eusses', 'eût', 'eussions', 'eussiez', 'eussent']
+  },
+  être: {
+    'Passé Composé': ['suis', 'es', 'est', 'sommes', 'êtes', 'sont'],
+    'Plus-que-parfait': ['étais', 'étais', 'était', 'étions', 'étiez', 'étaient'],
+    'Passé Antérieur': ['fus', 'fus', 'fut', 'fûmes', 'fûtes', 'furent'],
+    'Futur Antérieur': ['serai', 'seras', 'sera', 'serons', 'serez', 'seront'],
+    'Conditionnel Passé': ['serais', 'serais', 'serait', 'serions', 'seriez', 'seraient'],
+    'Subjonctif Passé': ['sois', 'sois', 'soit', 'soyons', 'soyez', 'soient'],
+    'Subj. Plus-que-parfait': ['fusse', 'fusses', 'fût', 'fussions', 'fussiez', 'fussent']
+  }
+};
+
+function conjPS(ps) {
+  if (!ps) return ['—', '—', '—', '—', '—', '—'];
+  if (ps.endsWith('a')) {
+    const b = ps.slice(0, -1);
+    return [b + 'ai', b + 'as', b + 'a', b + 'âmes', b + 'âtes', b + 'èrent'];
+  }
+  const v = ps.slice(-1), b = ps.slice(0, -1);
+  const circ = { i: 'î', u: 'û', in: 'în' }[v] || v;
+  return [b + v + 's', b + v + 's', b + v + 't', b + circ + 'mes', b + circ + 'tes', b + v + 'rent'];
+}
+
+function run() {
+  const inf = document.getElementById('inf').value.trim().toLowerCase();
+  const auxType = document.getElementById('aux').value;
+  if (!inf) return;
+
+  const isER = inf.endsWith('er') && inf !== 'aller';
+  const isIR2 = inf.endsWith('ir');
+  const defBase = isER ? inf.slice(0, -2) : inf.endsWith('re') ? inf.slice(0, -2) : inf.slice(0, -2);
+
+  const s1 = document.getElementById('s1').value.trim() || (isIR2 ? defBase + 'i' : defBase);
+  const s2 = document.getElementById('s2').value.trim() || (isIR2 ? defBase + 'iss' : s1);
+  const s3 = document.getElementById('s3').value.trim() || s2;
+  const fut = document.getElementById('fut').value.trim() || (inf.endsWith('e') ? inf.slice(0, -1) : inf);
+  const psRaw = document.getElementById('ps').value.trim() || (isER ? defBase + 'a' : isIR2 ? defBase + 'i' : defBase + 'u');
+  const pp = document.getElementById('pp').value.trim() || (isER ? defBase + 'é' : isIR2 ? defBase + 'i' : defBase + 'u');
+
+  // Present Indicative
+  const pres = isER && !document.getElementById('s1').value.trim()
+    ? [s1 + 'e', s1 + 'es', s1 + 'e', s2 + 'ons', s2 + 'ez', s3 + 'ent']
+    : [
+        s1 + 's',
+        s1 + 's',
+        /[td]$/.test(s1) ? s1 : s1 + 't',
+        s2 + 'ons',
+        s2 + 'ez',
+        s3 + 'ent'
+      ];
+
+  // Imperfect, Future, Conditional
+  const impf = ['ais', 'ais', 'ait', 'ions', 'iez', 'aient'].map(e => s2 + e);
+  const futF = ['ai', 'as', 'a', 'ons', 'ez', 'ont'].map(e => fut + e);
+  const cond = ['ais', 'ais', 'ait', 'ions', 'iez', 'aient'].map(e => fut + e);
+
+  // Passé Simple & Imperfect Subjunctive (derived from 2s Passé Simple)
+  const ps = conjPS(psRaw);
+  const psBase = ps[1].slice(0, -1); // e.g. parlas -> parla, bus -> bu
+  const v = psBase.slice(-1), b = psBase.slice(0, -1);
+  const circ = { a: 'â', i: 'î', u: 'û' }[v] || v;
+  const impSub = [psBase + 'sse', psBase + 'sses', b + circ + 't', psBase + 'ssions', psBase + 'ssiez', psBase + 'ssent'];
+
+  // Present Subjunctive (s3 for singular/3p, s2 for nous/vous)
+  const presSub = [s3 + 'e', s3 + 'es', s3 + 'e', s2 + 'ions', s2 + 'iez', s3 + 'ent'];
+
+  // Imperative
+  const impTu = isER ? pres[1].replace(/s$/, '') : pres[1];
+  const imp = ['—', impTu, '—', pres[3], pres[4], '—'];
+
+  const tenses = {
+    'Non-Finite': [`Infinitive: ${inf}`, `Participe Présent: ${s2}ant`, `Participe Passé: ${pp}`],
+    'Présent': pres, 'Imparfait': impf, 'Passé Simple': ps,
+    'Futur Simple': futF, 'Conditionnel Présent': cond,
+    'Subjonctif Présent': presSub, 'Subjonctif Imparfait': impSub,
+    'Impératif': imp
+  };
+
+  for (const [k, aList] of Object.entries(AUX[auxType])) {
+    tenses[k] = aList.map((a, i) => {
+      const agree = auxType === 'être' && i >= 3 ? pp + 's' : pp;
+      return `${a} ${agree}`;
+    });
+  }
+
+  document.getElementById('out').innerHTML = Object.entries(tenses).map(([name, forms]) => `
+    <div class="card"><h3>${name}</h3><ul>
+      ${forms.map((f, i) => {
+        if (name === 'Non-Finite') return `<li>${f}</li>`;
+        if (f === '—') return `<li><span class="p">${P[i]}</span><b>—</b></li>`;
+        const subj = name.startsWith('Subj') ? 'que ' : '';
+        const pron = i === 0 ? fmtJe(f) : `${P[i].split(' ')[0]} ${f}`;
+        return `<li><span class="p">${P[i]}</span><b>${subj}${pron}</b></li>`;
+      }).join('')}
+    </ul></div>`).join('');
+}
+run();
+</script>
+</body>
+</html>
