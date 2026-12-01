@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Italian Principal-Stem Conjugator</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 960px; margin: 20px auto; padding: 0 15px; background: #f8f9fa; color: #222; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  label { display: flex; flex-direction: column; font-size: 0.85em; font-weight: 600; }
+  input, select, button { margin-top: 4px; padding: 6px; border: 1px solid #ccc; border-radius: 4px; font-size: 0.95em; }
+  button { background: #008c45; color: #fff; font-weight: bold; cursor: pointer; border: none; grid-column: 1 / -1; padding: 10px; }
+  button:hover { background: #006b34; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 15px; margin-top: 20px; }
+  .card { background: #fff; padding: 12px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  h3 { margin: 0 0 8px; font-size: 1em; border-bottom: 1px solid #eee; padding-bottom: 4px; color: #008c45; }
+  ul { list-style: none; padding: 0; margin: 0; font-size: 0.9em; }
+  li { display: flex; justify-content: space-between; padding: 2px 0; border-bottom: 1px dashed #f0f0f0; }
+  span.p { color: #666; font-size: 0.85em; }
+</style>
+</head>
+<body>
+<h2>Italian Principal-Stem Conjugator</h2>
+<div class="controls">
+  <label>1. Infinitive Stem *<input id="inf" value="ven" placeholder="e.g. parl, cred, fin"></label>
+  <label>Ending *<select id="end"><option value="are">-are</option><option value="ere">-ere</option><option value="ire" selected>-ire</option></select></label>
+  <label>Auxiliary *<select id="aux"><option value="avere">avere</option><option value="essere" selected>essere</option></select></label>
+  <label>2. Boot Stem (tu/lui/loro)<input id="boot" value="vien" placeholder="Default: Inf. Stem"></label>
+  <label>3. Io / Subj. Stem (-go/-isco)<input id="io" value="veng" placeholder="Default: Boot Stem"></label>
+  <label>4. Passato Remoto (1/3s, 3p)<input id="pr" value="venn" placeholder="Default: Regular"></label>
+  <label>5. Future / Cond. Stem<input id="fut" value="verr" placeholder="Default: auto (-er/-ir)"></label>
+  <label>6. Past Participle<input id="pp" value="venuto" placeholder="Default: -ato/-uto/-ito"></label>
+  <button onclick="run()">Conjugate All Tenses & Moods</button>
+</div>
+<div id="out" class="grid"></div>
+
+<script>
+const P = ['io', 'tu', 'lui / lei / Lei', 'noi', 'voi', 'loro'];
+const AUX = {
+  avere: {
+    'Passato Prossimo': ['ho', 'hai', 'ha', 'abbiamo', 'avete', 'hanno'],
+    'Trapassato Prossimo': ['avevo', 'avevi', 'aveva', 'avevamo', 'avevate', 'avevano'],
+    'Trapassato Remoto': ['ebbi', 'avesti', 'ebbe', 'avemmo', 'aveste', 'ebbero'],
+    'Futuro Anteriore': ['avrò', 'avrai', 'avrà', 'avremo', 'avrete', 'avranno'],
+    'Condizionale Passato': ['avrei', 'avresti', 'avrebbe', 'avremmo', 'avreste', 'avrebbero'],
+    'Congiuntivo Passato': ['abbia', 'abbia', 'abbia', 'abbiamo', 'abbiate', 'abbiano'],
+    'Cong. Trapassato': ['avessi', 'avessi', 'avesse', 'avessimo', 'aveste', 'avessero']
+  },
+  essere: {
+    'Passato Prossimo': ['sono', 'sei', 'è', 'siamo', 'siete', 'sono'],
+    'Trapassato Prossimo': ['ero', 'eri', 'era', 'eravamo', 'eravate', 'erano'],
+    'Trapassato Remoto': ['fui', 'fosti', 'fu', 'fummo', 'foste', 'furono'],
+    'Futuro Anteriore': ['sarò', 'sarai', 'sarà', 'saremo', 'sarete', 'saranno'],
+    'Condizionale Passato': ['sarei', 'saresti', 'sarebbe', 'saremmo', 'sareste', 'sarebbero'],
+    'Congiuntivo Passato': ['sia', 'sia', 'sia', 'siamo', 'siate', 'siano'],
+    'Cong. Trapassato': ['fossi', 'fossi', 'fosse', 'fossimo', 'foste', 'fossero']
+  }
+};
+
+function run() {
+  const inf = document.getElementById('inf').value.trim().toLowerCase();
+  const c = document.getElementById('end').value;
+  const auxType = document.getElementById('aux').value;
+  if (!inf) return;
+
+  const are = c === 'are', ere = c === 'ere', ire = c === 'ire';
+  const v = are ? 'a' : ere ? 'e' : 'i'; // thematic vowel
+  const boot = document.getElementById('boot').value.trim() || inf;
+  const io = document.getElementById('io').value.trim() || boot;
+  const prStrong = document.getElementById('pr').value.trim();
+  const fut = document.getElementById('fut').value.trim() || (inf + (are ? 'er' : ere ? 'er' : 'ir'));
+  const pp = document.getElementById('pp').value.trim() || (inf + (are ? 'ato' : ere ? 'uto' : 'ito'));
+
+  // Present Indicative
+  const pres = [
+    io + 'o',
+    boot + 'i',
+    boot + (are ? 'a' : 'e'),
+    inf + 'iamo',
+    inf + v + 'te',
+    io + (are ? 'ano' : 'ono')
+  ];
+
+  // Imperfect, Future, Conditional
+  const impf = ['vo', 'vi', 'va', 'vamo', 'vate', 'vano'].map(e => inf + v + e);
+  const futF = ['ò', 'ai', 'à', 'emo', 'ete', 'anno'].map(e => fut + e);
+  const cond = ['ei', 'esti', 'ebbe', 'emmo', 'este', 'ebbero'].map(e => fut + e);
+
+  // Passato Remoto (Strong 1/3s/3p vs Regular)
+  const pr = prStrong
+    ? [prStrong + 'i', inf + v + 'sti', prStrong + 'e', inf + v + 'mmo', inf + v + 'ste', prStrong + 'ero']
+    : [inf + v + 'i', inf + v + 'sti', inf + (are ? 'ò' : ere ? 'é' : 'ì'), inf + v + 'mmo', inf + v + 'ste', inf + v + 'rono'];
+
+  // Subjunctive (Present & Imperfect)
+  const subV = are ? 'i' : 'a';
+  const presSub = [io + subV, io + subV, io + subV, inf + 'iamo', inf + 'iate', io + subV + 'no'];
+  const impSub = ['ssi', 'ssi', 'sse', 'ssimo', 'ste', 'ssero'].map(e => inf + v + e);
+
+  // Imperative
+  const impPos = ['—', are ? pres[2] : pres[1], presSub[2], pres[3], pres[4], presSub[5]];
+  const impNeg = ['—', 'non ' + inf + c, 'non ' + presSub[2], 'non ' + pres[3], 'non ' + pres[4], 'non ' + presSub[5]];
+
+  const tenses = {
+    'Non-Finite': [`Infinito: ${inf + c}`, `Gerundio: ${inf + (are ? 'ando' : 'endo')}`, `Participio Passato: ${pp}`],
+    'Presente': pres, 'Imperfetto': impf, 'Passato Remoto': pr,
+    'Futuro Semplice': futF, 'Condizionale Presente': cond,
+    'Congiuntivo Presente': presSub, 'Congiuntivo Imperfetto': impSub,
+    'Imperativo (+)': impPos, 'Imperativo (-)': impNeg
+  };
+
+  for (const [k, aList] of Object.entries(AUX[auxType])) {
+    tenses[k] = aList.map((a, i) => {
+      const agree = auxType === 'essere' && i >= 3 ? pp.replace(/o$/, 'i') : pp;
+      return `${a} ${agree}`;
+    });
+  }
+
+  document.getElementById('out').innerHTML = Object.entries(tenses).map(([name, forms]) => `
+    <div class="card"><h3>${name}</h3><ul>
+      ${forms.map((f, i) => name === 'Non-Finite'
+        ? `<li>${f}</li>`
+        : `<li><span class="p">${P[i]}</span><b>${f}</b></li>`).join('')}
+    </ul></div>`).join('');
+}
+run();
+</script>
+</body>
+</html>
