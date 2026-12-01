@@ -32,6 +32,13 @@
 const P = ['aš (1s)', 'tu (2s)', 'jis/ji/jie/jos (3)', 'mes (1p)', 'jūs (2p)'];
 
 function conjPres(p3) {
+  if (p3.endsWith('ia')) {
+    const s = p3.slice(0, -2); // e.g. 'nusprendž'
+    let s2 = s;
+    if (s2.endsWith('dž')) s2 = s2.slice(0, -2) + 'd';
+    else if (s2.endsWith('č')) s2 = s2.slice(0, -1) + 't';
+    return [s + 'iu', s2 + 'i', p3, s + 'iame', s + 'iate'];
+  }
   if (p3.endsWith('a')) {
     const s = p3.slice(0, -1);
     return [s + 'u', s + 'i', p3, s + 'ame', s + 'ate'];
@@ -46,6 +53,7 @@ function conjPres(p3) {
   }
   return [p3, p3, p3, p3, p3];
 }
+
 
 function conjPast(b3) {
   const s = b3.slice(0, -1);
