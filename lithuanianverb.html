@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Lithuanian 3-Stem Conjugator</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 960px; margin: 20px auto; padding: 0 15px; background: #f8f9fa; color: #222; }
+  .controls { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; background: #fff; padding: 15px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  label { display: flex; flex-direction: column; font-size: 0.85em; font-weight: 600; }
+  input, button { margin-top: 4px; padding: 7px; border: 1px solid #ccc; border-radius: 4px; font-size: 0.95em; }
+  button { background: #1b6b3a; color: #fff; font-weight: bold; cursor: pointer; border: none; grid-column: 1 / -1; padding: 10px; }
+  button:hover { background: #14522c; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 15px; margin-top: 20px; }
+  .card { background: #fff; padding: 12px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+  h3 { margin: 0 0 8px; font-size: 1em; border-bottom: 1px solid #eee; padding-bottom: 4px; color: #1b6b3a; }
+  ul { list-style: none; padding: 0; margin: 0; font-size: 0.9em; }
+  li { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dashed #f0f0f0; }
+  span.p { color: #666; font-size: 0.85em; }
+</style>
+</head>
+<body>
+<h2>Lithuanian Principal-Stem Conjugator</h2>
+<div class="controls">
+  <label>1. Infinitive (Bendratis)<input id="inf" value="dirbti" placeholder="e.g. dirbti, mylėti, rašyti"></label>
+  <label>2. 3rd-Person Present (Esamasis)<input id="pres3" value="dirba" placeholder="e.g. dirba, myli, rašo"></label>
+  <label>3. 3rd-Person Past (Būtasis kartinis)<input id="past3" value="dirbo" placeholder="e.g. dirbo, mylėjo, rašė"></label>
+  <button onclick="run()">Conjugate All Tenses & Moods</button>
+</div>
+<div id="out" class="grid"></div>
+
+<script>
+const P = ['aš (1s)', 'tu (2s)', 'jis/ji/jie/jos (3)', 'mes (1p)', 'jūs (2p)'];
+
+function conjPres(p3) {
+  if (p3.endsWith('a')) {
+    const s = p3.slice(0, -1);
+    return [s + 'u', s + 'i', p3, s + 'ame', s + 'ate'];
+  }
+  if (p3.endsWith('i')) {
+    const s = p3.slice(0, -1);
+    return [s + 'iu', s + 'i', p3, s + 'ime', s + 'ite'];
+  }
+  if (p3.endsWith('o')) {
+    const s = p3.slice(0, -1);
+    return [s + 'au', s + 'ai', p3, s + 'ome', s + 'ote'];
+  }
+  return [p3, p3, p3, p3, p3];
+}
+
+function conjPast(b3) {
+  const s = b3.slice(0, -1);
+  if (b3.endsWith('o')) {
+    return [s + 'au', s + 'ai', b3, s + 'ome', s + 'ote'];
+  }
+  if (b3.endsWith('ė')) {
+    // Handles basic -ė stems; palatalized t/d -> č/dž before -iau
+    let s1 = s;
+    if (s1.endsWith('t')) s1 = s1.slice(0, -1) + 'č';
+    else if (s1.endsWith('d')) s1 = s1.slice(0, -1) + 'dž';
+    return [s1 + 'iau', s + 'ei', b3, s + 'ėme', s + 'ėte'];
+  }
+  return [b3, b3, b3, b3, b3];
+}
+
+function conjFut(infStem) {
+  let s = infStem;
+  // 1. Sibilant assimilation: s/z drop before -s-; š/ž merge into š (no extra -s-)
+  if (s.endsWith('s') || s.endsWith('z')) {
+    s = s.slice(0, -1);
+  } else if (s.endsWith('š') || s.endsWith('ž')) {
+    const base = s.slice(0, -1) + 'š';
+    return [base + 'iu', base + 'i', base, base + 'ime', base + 'ite'];
+  }
+
+  // 2. 3rd-person future: monosyllabic y/ū shorten to i/u (e.g. lyti -> lis, būti -> bus)
+  let s3 = s;
+  const vowels = s3.match(/[aąeęėiįouųū]/gi) || [];
+  if (vowels.length === 1) {
+    s3 = s3.replace(/y$/, 'i').replace(/ū$/, 'u');
+  }
+
+  return [s + 'iu', s + 'i', s3 + 's', s + 'sime', s + 'site'];
+}
+
+
+function conjImp(infStem) {
+  let s = infStem;
+  if (s.endsWith('k') || s.endsWith('g')) s = s.slice(0, -1);
+  return ['—', s + 'k', 'tegul ' + document.getElementById('pres3').value.trim(), s + 'kime', s + 'kite'];
+}
+
+function run() {
+  const inf = document.getElementById('inf').value.trim();
+  const pres3 = document.getElementById('pres3').value.trim();
+  const past3 = document.getElementById('past3').value.trim();
+  if (!inf || !pres3 || !past3) return;
+
+  const infStem = inf.endsWith('ti') ? inf.slice(0, -2) : inf;
+  const freq = ['davau', 'davai', 'davo', 'davome', 'davote'].map(e => infStem + e);
+  const subj = ['čiau', 'tum', 'tų', 'tume', 'tute'].map(e => infStem + e);
+
+  // Participles & Gerunds
+  const pastActPart = past3.slice(0, -1) + (past3.endsWith('ė') ? 'ęs' : 'ęs');
+  const pastPassPart = infStem + 'tas';
+  const presActPart = pres3 + (pres3.endsWith('i') ? 'ntis' : 's');
+  const padalyvis = pres3 + 'nt';
+  const pusdalyvis = infStem + 'damas';
+
+  const tenses = {
+    'Non-Finite & Participles': [
+      `Infinitive: ${inf}`,
+      `Pres. Active Part.: ${presActPart}`,
+      `Past Active Part.: ${pastActPart}`,
+      `Past Passive Part.: ${pastPassPart}`,
+      `Gerund (Padalyvis): ${padalyvis}`,
+      `Half-Participle: ${pusdalyvis}`
+    ],
+    'Present (Esamasis)': conjPres(pres3),
+    'Simple Past (Būtasis kartinis)': conjPast(past3),
+    'Frequentative Past (Būtasis dažninis)': freq,
+    'Future (Būsimasis)': conjFut(infStem),
+    'Subjunctive / Cond. (Tariamoji)': subj,
+    'Imperative (Liepiamoji)': conjImp(infStem)
+  };
+
+  document.getElementById('out').innerHTML = Object.entries(tenses).map(([name, forms]) => `
+    <div class="card"><h3>${name}</h3><ul>
+      ${forms.map((f, i) => name.startsWith('Non-Finite')
+        ? `<li>${f}</li>`
+        : `<li><span class="p">${P[i]}</span><b>${f}</b></li>`).join('')}
+    </ul></div>`).join('');
+}
+run();
+</script>
+</body>
+</html>
