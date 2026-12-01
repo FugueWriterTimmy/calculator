@@ -63,39 +63,44 @@ function run() {
   if (!inf) return;
 
   const are = c === 'are', ere = c === 'ere', ire = c === 'ire';
-  const v = are ? 'a' : ere ? 'e' : 'i'; // thematic vowel
+  const v = are ? 'a' : ere ? 'e' : 'i';
   const boot = document.getElementById('boot').value.trim() || inf;
   const io = document.getElementById('io').value.trim() || boot;
   const prStrong = document.getElementById('pr').value.trim();
   const fut = document.getElementById('fut').value.trim() || (inf + (are ? 'er' : ere ? 'er' : 'ir'));
   const pp = document.getElementById('pp').value.trim() || (inf + (are ? 'ato' : ere ? 'uto' : 'ito'));
 
-  // Present Indicative
+  // Merges stem-final -i with ending-initial i- (e.g. mangi + iamo -> mangiamo, mangi + i -> mangi)
+  const join = (s, e) => (s.endsWith('i') && e.startsWith('i')) ? s + e.slice(1) : s + e;
+
   const pres = [
     io + 'o',
-    boot + 'i',
+    join(boot, 'i'),
     boot + (are ? 'a' : 'e'),
-    inf + 'iamo',
+    join(inf, 'iamo'),
     inf + v + 'te',
     io + (are ? 'ano' : 'ono')
   ];
 
-  // Imperfect, Future, Conditional
   const impf = ['vo', 'vi', 'va', 'vamo', 'vate', 'vano'].map(e => inf + v + e);
   const futF = ['ò', 'ai', 'à', 'emo', 'ete', 'anno'].map(e => fut + e);
   const cond = ['ei', 'esti', 'ebbe', 'emmo', 'este', 'ebbero'].map(e => fut + e);
 
-  // Passato Remoto (Strong 1/3s/3p vs Regular)
   const pr = prStrong
     ? [prStrong + 'i', inf + v + 'sti', prStrong + 'e', inf + v + 'mmo', inf + v + 'ste', prStrong + 'ero']
     : [inf + v + 'i', inf + v + 'sti', inf + (are ? 'ò' : ere ? 'é' : 'ì'), inf + v + 'mmo', inf + v + 'ste', inf + v + 'rono'];
 
-  // Subjunctive (Present & Imperfect)
   const subV = are ? 'i' : 'a';
-  const presSub = [io + subV, io + subV, io + subV, inf + 'iamo', inf + 'iate', io + subV + 'no'];
+  const presSub = [
+    join(io, subV),
+    join(io, subV),
+    join(io, subV),
+    join(inf, 'iamo'),
+    join(inf, 'iate'),
+    join(io, subV + 'no')
+  ];
   const impSub = ['ssi', 'ssi', 'sse', 'ssimo', 'ste', 'ssero'].map(e => inf + v + e);
 
-  // Imperative
   const impPos = ['—', are ? pres[2] : pres[1], presSub[2], pres[3], pres[4], presSub[5]];
   const impNeg = ['—', 'non ' + inf + c, 'non ' + presSub[2], 'non ' + pres[3], 'non ' + pres[4], 'non ' + presSub[5]];
 
