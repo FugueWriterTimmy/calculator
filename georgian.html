@@ -141,6 +141,17 @@
 </div>
 
 <script>
+function getThirdPersonIOMarker(rootStr) {
+    if (!rootStr) return '';
+    const firstChar = rootStr[0];
+    const sGroup = ['დ', 'თ', 'ტ', 'ძ', 'ც', 'წ', 'ჯ', 'ჩ', 'ჭ'];
+    const hGroup = ['გ', 'ქ', 'კ', 'ყ', 'ბ', 'ფ', 'პ'];
+
+    if (sGroup.includes(firstChar)) return 'ს';
+    if (hGroup.includes(firstChar)) return 'ჰ';
+    return '';
+}
+
 function executeConjugationEngine() {
     const root = document.getElementById('root').value.trim();
     const tsInput = document.getElementById('ts').value;
