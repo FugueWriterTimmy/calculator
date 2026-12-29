@@ -164,13 +164,128 @@ function executeConjugationEngine() {
     const series2 = ['aor', 'opt'];
     const series3 = ['perf', 'plup', 'perf_sub'];
 
-    if (vClass !== '1' || (!series1Present.includes(screeve) && !series1Future.includes(screeve) && !series2.includes(screeve) && !series3.includes(screeve))) {
-        metaEl.textContent = "Scope Notice: Currently configured for Class 1 only.";
+    if ((vClass !== '1' && vClass !== '2') || (!series1Present.includes(screeve) && !series1Future.includes(screeve) && !series2.includes(screeve) && !series3.includes(screeve))) {
+        metaEl.textContent = "Scope Notice: Currently configured for Class 1 & Class 2 only.";
         return;
     }
 
        // 1. PREVERB SLOT (Active in Series I Future, Series II, and Series III)
-    const pv = (series1Future.includes(screeve) || series2.includes(screeve) || series3.includes(screeve)) ? pvInput : '';
+    const pv = (series1Future.includes(screeve) || series2.includes(screeve) || series3.includes(screeve)) ? pvInput : '';     
+    if (vClass === '2') {
+        let pref = '';
+        let passiveMarker = ''; // -დ- for suffix passives
+        let ts = '';
+        let formant = '';
+        let suffix = '';
+        let needsPluralT = false;
+
+        const hasIO = (ioObj !== 'none');
+
+        // 1. Determine Passive Subtype (Relative ე-, Prefix ი-, or Suffix -დ-)
+        if (hasIO && !series3.includes(screeve)) {
+            if (ver === '') ver = 'ე';
+        } else if (ver === '' && !series3.includes(screeve)) {
+            // Default to -დ- suffix passive when no version vowel (ი- or ე-) is chosen
+            passiveMarker = 'დ';
+        }
+
+        // 2. Series III (Intransitive: Participle + Copula, NO inversion)
+        if (series3.includes(screeve)) {
+            ver = '';
+            // Passive participle: -ილ- (for root/-ი verbs) or -ებულ- (for -ებ/-ავ/-ობ verbs)
+            const partSuffix = (tsInput === 'ებ' || tsInput === 'ავ' || tsInput === 'ობ') ? 'ებულ' : 'ილ';
+            ts = partSuffix;
+
+            if (screeve === 'perf') {
+                if (subj === '1s') { pref = 'ვ'; suffix = 'ვარ'; }
+                else if (subj === '1p') { pref = 'ვ'; suffix = 'ვართ'; }
+                else if (subj === '2s') { suffix = 'ხარ'; }
+                else if (subj === '2p') { suffix = 'ხართ'; }
+                else if (subj === '3s') { suffix = 'ა'; }
+                else if (subj === '3p') { suffix = 'ან'; }
+            } else if (screeve === 'plup') {
+                if (subj === '1s') { pref = 'ვ'; suffix = 'იყავი'; }
+                else if (subj === '1p') { pref = 'ვ'; suffix = 'იყავით'; }
+                else if (subj === '2s') { suffix = 'იყავი'; }
+                else if (subj === '2p') { suffix = 'იყავით'; }
+                else if (subj === '3s') { suffix = 'იყო'; }
+                else if (subj === '3p') { suffix = 'იყვნენ'; }
+            } else if (screeve === 'perf_sub') {
+                if (subj === '1s') { pref = 'ვ'; suffix = 'იყო'; }
+                else if (subj === '1p') { pref = 'ვ'; suffix = 'იყოთ'; }
+                else if (subj === '2s') { suffix = 'იყო'; }
+                else if (subj === '2p') { suffix = 'იყოთ'; }
+                else if (subj === '3s') { suffix = 'იყოს'; }
+                else if (subj === '3p') { suffix = 'იყვნენ'; }
+            }
+        } 
+        // 3. Series I & II (Direct Agreement)
+        else {
+            // Prefix resolution (IO markers block Subject ვ-)
+            if (ioObj === '1s') { pref = 'მ'; }
+            else if (ioObj === '1p') { pref = 'გვ'; }
+            else if (ioObj === '2s') { pref = 'გ'; }
+            else if (ioObj === '2p') { pref = 'გ'; needsPluralT = true; }
+            else if (subj === '1s' || subj === '1p') { pref = 'ვ'; }
+
+            if (subj === '2p') needsPluralT = true;
+
+            // Thematic suffix in Series I (Class 2 passives normalize to -ებ-)
+            if (!series2.includes(screeve)) {
+                ts = (tsInput === 'ობ' || tsInput === 'ამ') ? tsInput : 'ებ';
+            }
+
+            if (screeve === 'pres' || screeve === 'fut') {
+                if (subj === '3s') suffix = 'ა';
+                else if (subj === '3p') suffix = 'იან';
+                else if (needsPluralT) suffix = 'ით';
+                else suffix = 'ი';
+            }
+ else if (screeve === 'impf' || screeve === 'cond') {
+                formant = 'ოდ';
+                if (subj === '1s' || subj === '2s') suffix = 'ი';
+                else if (subj === '1p' || subj === '2p') suffix = 'ით';
+                else if (subj === '3s') suffix = 'ა';
+                else if (subj === '3p') suffix = 'ნენ';
+            } else if (screeve === 'pres_sub' || screeve === 'fut_sub') {
+                formant = 'ოდ';
+                if (subj === '1s' || subj === '2s') suffix = 'ე';
+                else if (subj === '1p' || subj === '2p') suffix = 'ეთ';
+                else if (subj === '3s') suffix = 'ეს';
+                else if (subj === '3p') suffix = 'ნენ';
+            } else if (screeve === 'aor') {
+                if (subj === '1s' || subj === '2s') suffix = 'ი';
+                else if (subj === '1p' || subj === '2p') suffix = 'ით';
+                else if (subj === '3s') suffix = 'ა';
+                else if (subj === '3p') suffix = 'ნენ';
+            } else if (screeve === 'opt') {
+                // -დ- suffix passives take -ე/-ეს/-ნენ (აშენდეს); ი-/ე- prefix passives take -ო/-ოს/-ონ (დაიწეროს)
+                const isSuffixPassive = (passiveMarker === 'დ');
+                if (isSuffixPassive) {
+                    if (subj === '1s' || subj === '2s') suffix = 'ე';
+                    else if (subj === '1p' || subj === '2p') suffix = 'ეთ';
+                    else if (subj === '3s') suffix = 'ეს';
+                    else if (subj === '3p') suffix = 'ნენ';
+                } else {
+                    if (subj === '1s' || subj === '2s') suffix = 'ო';
+                    else if (subj === '1p' || subj === '2p') suffix = 'ოთ';
+                    else if (subj === '3s') suffix = 'ოს';
+                    else if (subj === '3p') suffix = 'ონ';
+                }
+            }
+        }
+
+        const rootSlot = root + passiveMarker;
+        const slots = [pv, pref, ver, rootSlot, ts, formant, suffix];
+        wordEl.textContent = slots.join('');
+        breakdownEl.textContent = slots.map(s => s === '' ? 'Ø' : s).join(' - ');
+        const seriesLabel = series3.includes(screeve) ? 'Series III' : (series2.includes(screeve) ? 'Series II' : 'Series I');
+        metaEl.textContent = `Class 2 | ${seriesLabel} (${screeve.toUpperCase()}) | Subj: ${subj} | IO: ${ioObj}`;
+        return;
+    }
+
+	
+
 
         // 2. THEMATIC SUFFIX SLOT
     let ts = tsInput;
@@ -357,9 +472,6 @@ function executeConjugationEngine() {
             }
         }
     }
-
-    // 5. ASSEMBLE & RENDER
-
 
     // 5. ASSEMBLE & RENDER
     const slots = [pv, pref, ver, root, ts, formant, suffix];
