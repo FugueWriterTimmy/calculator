@@ -689,7 +689,7 @@ function executeConjugationEngine() {
 
     if (screeve === 'pres' || screeve === 'fut') {
         if (subj === '3s') {
-            suffix = 'ს';
+            suffix = needsPluralT ? 'თ' : 'ს';
         } else if (subj === '3p') {
             suffix = (tsInput === 'ი') ? 'ან' : 'ენ';
         } else if (needsPluralT) {
