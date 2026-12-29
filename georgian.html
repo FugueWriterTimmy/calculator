@@ -195,14 +195,17 @@ function executeConjugationEngine() {
         let needsPluralT = false;
 
         const hasIO = (ioObj !== 'none');
+        // Roots that form Class 2 without -დ- (root passives)
+        const rootPassives = ['რჩ', 'თბ', 'დნ', 'ხდ', 'კვდ', 'ქრ', 'ჭკნ', 'ლპ', 'სკდ', 'ტყდ', 'წყდ', 'ცვ', 'შრ', 'ბრუნ', 'ბერ'];
 
-        // 1. Determine Passive Subtype (Relative ე-, Prefix ი-, or Suffix -დ-)
+        // 1. Determine Passive Subtype automatically
         if (hasIO && !series3.includes(screeve)) {
             if (ver === '') ver = 'ე';
-        } else if (ver === '' && !series3.includes(screeve)) {
-            // Default to -დ- suffix passive when no version vowel (ი- or ე-) is chosen
+        } else if (ver === '' && tsInput === 'ებ' && !rootPassives.includes(root) && !series3.includes(screeve)) {
             passiveMarker = 'დ';
         }
+
+
 
         // 2. Series III (Intransitive: Participle + Copula, NO inversion)
         if (series3.includes(screeve)) {
