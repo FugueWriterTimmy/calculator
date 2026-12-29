@@ -141,502 +141,257 @@
 <script>
 function executeConjugationEngine() {
     const root = document.getElementById('root').value.trim();
-    const vClass = document.getElementById('vClass').value;
     const tsInput = document.getElementById('ts').value;
+    const vClass = document.getElementById('vClass').value;
     const screeve = document.getElementById('screeve').value;
     const subj = document.getElementById('subj').value;
-    const dObj = document.getElementById('do').value;
-    const iObj = document.getElementById('io').value;
-    const pv = document.getElementById('pv').value.trim();
-    const explicitVer = document.getElementById('versioner').value;
+    const doObj = document.getElementById('do').value;
+    const ioObj = document.getElementById('io').value;
+    const pvInput = document.getElementById('pv').value.trim();
+    let ver = document.getElementById('versioner').value;
 
-    let slots = { pv: "", pref: "", ver: explicitVer, root: root, ts: tsInput, formant: "", end: "" };
+    const wordEl = document.getElementById('word');
+    const breakdownEl = document.getElementById('breakdown');
+    const metaEl = document.getElementById('meta-info');
 
-    const isPresSeries = ["pres","impf","pres_sub"].includes(screeve);
-    const isFutSeries  = ["fut","cond","fut_sub"].includes(screeve);
-    const isSeriesI    = isPresSeries || isFutSeries;
-    const isSeriesII   = ["aor","opt"].includes(screeve);
-    const isSeriesIII  = ["perf","plup","perf_sub"].includes(screeve);
-
-    const effectiveObj = (iObj !== "none") ? iObj : dObj;
-
-    function getHSetPrefix(r) {
-        return ['დ','თ','ტ','ძ','ც','წ','ჯ','ჩ','ჭ'].includes(r.charAt(0)) ? "ს" : "ჰ";
+    if (!root) {
+        metaEl.textContent = "Error: Please enter a verb root.";
+        return;
     }
 
-    function computeStandardPrefixes(targetSubj, targetObj, targetIo, targetRoot) {
-        let p = "";
-        const effObj = (targetIo !== "none") ? targetIo : targetObj;
+        const series1Present = ['pres', 'impf', 'pres_sub'];
+    const series1Future = ['fut', 'cond', 'fut_sub'];
+    const series2 = ['aor', 'opt'];
+    const series3 = ['perf', 'plup', 'perf_sub'];
 
-        if (effObj === "1s") p = "მ";
-        else if (effObj === "1p") p = "გვ";
-        else if (effObj === "2s" || effObj === "2p") p = "გ";
-        // Fix: Added explicit support for 3p indirect objects alongside 3s / 3
-        else if (targetIo === "3" || targetIo === "3s" || targetIo === "3p") {
-            // Fix: If subject is 1st person, 'ვ' wins and 'ჰ/ს' vanishes entirely
-            if (targetSubj.startsWith("1")) {
-                p = "ვ";
-            } else {
-                p = getHSetPrefix(targetRoot);
-            }
-        } 
-        else if (targetSubj.startsWith("1")) p = "ვ";
-        return p;
+    if (vClass !== '1' || (!series1Present.includes(screeve) && !series1Future.includes(screeve) && !series2.includes(screeve) && !series3.includes(screeve))) {
+        metaEl.textContent = "Scope Notice: Currently configured for Class 1 only.";
+        return;
     }
 
-    // ==========================================
-    // CLASS-STRATIFIED ROUTING PARADIGMS
-    // ==========================================
+       // 1. PREVERB SLOT (Active in Series I Future, Series II, and Series III)
+    const pv = (series1Future.includes(screeve) || series2.includes(screeve) || series3.includes(screeve)) ? pvInput : '';
 
-        if (vClass === "1") {
-        if (!isPresSeries) slots.pv = pv;
-        if (isSeriesII) slots.ts = ""; 
+        // 2. THEMATIC SUFFIX SLOT
+    let ts = tsInput;
+    if (series2.includes(screeve)) {
+        ts = '';
+    } else if (screeve === 'plup' || screeve === 'perf_sub') {
+        // -ებ stays in Pluperfect/Perf Subj (e.g., ამეშენებინა); others drop
+        ts = (tsInput === 'ებ') ? 'ებ' : '';
+    }
 
-        // 1. GLOBAL OBJECT AND VERSIONER ROUTING (Runs for all Series)
-        if (!isSeriesIII) {
-            slots.pref = computeStandardPrefixes(subj, dObj, iObj, root);
-            
-            // Fix: Establish baseline relative "უ" if an indirect object is active
-            if (iObj !== "none" && (!slots.ver || slots.ver === "")) {
-                slots.ver = "უ";
-            }
-            
-            // Fix: Dynamically correct 'უ' to 'ი' for 1st/2nd person indirect objects
-            if (slots.ver === "უ" && (iObj.startsWith("1") || iObj.startsWith("2"))) {
-                slots.ver = "ი";
-            }
-            
-          // 2. SERIES I & II INDICATIVE/SUBJUNCTIVE BLOCK
-            if (isSeriesI) {
-                if (["impf", "cond", "pres_sub", "fut_sub"].includes(screeve)) {
-                    slots.formant = "დ"; 
-                    slots.end = (subj === "3s") ? "ა" : (subj === "3p") ? "ნენ" : (subj.endsWith("p") || effectiveObj === "2p") ? "ით" : "ი";
-                } else {
-                    slots.end = (subj === "3s") ? "ს" : (subj === "3p") ? "ენ" : (subj.endsWith("p") || effectiveObj === "2p") ? "თ" : "";
-                }
-            } else if (isSeriesII) {
-                // FIX: Assign subjective versioner 'ი' for Class 1 Aorist series verbs when no indirect object exists
-                if (!slots.ver || slots.ver === "") {
-                    slots.ver = "ი";
-                }
+    // 3. AGREEMENT RESOLUTION (With Series III Inversion)
+    let pref = '';
+    let needsPluralT = false;
 
-                if (screeve === "aor") {
-                    slots.end = (subj === "3s") ? "ა" : (subj === "3p") ? "ეს" : (subj.endsWith("p") || effectiveObj === "2p") ? "ეთ" : "ე";
-                } else {
-                    slots.formant = "ო"; 
-                    slots.end = (subj === "3s") ? "ს" : (subj === "3p") ? "ნ" : (subj.endsWith("p") || effectiveObj === "2p") ? "თ" : "";
-                }
-            }
-        } else { 
-            // 3. SERIES III INVERSION BLOCK
-            slots.ver = (screeve === "plup" || screeve === "perf_sub") ? "ე" : "უ";
+    if (series3.includes(screeve)) {
+        const gramIO = subj;
+        const gramSubj = (doObj === 'none') ? '3s' : doObj;
 
-            if (subj === "1s") slots.pref = "მ";
-            else if (subj === "1p") slots.pref = "გვ";
-            else if (subj.startsWith("2")) slots.pref = "გ";
-            else if (effectiveObj.startsWith("1")) {
-                slots.pref = "ვ";
-                slots.ver = ""; 
+        if (gramIO === '1s') {
+            pref = 'მ';
+            if (ver === '') ver = (screeve === 'perf') ? 'ი' : 'ე';
+        } else if (gramIO === '1p') {
+            pref = 'გვ';
+            if (ver === '') ver = (screeve === 'perf') ? 'ი' : 'ე';
+        } else if (gramIO === '2s') {
+            pref = 'გ';
+            if (ver === '') ver = (screeve === 'perf') ? 'ი' : 'ე';
+        } else if (gramIO === '2p') {
+            pref = 'გ';
+            needsPluralT = true;
+            if (ver === '') ver = (screeve === 'perf') ? 'ი' : 'ე';
+        } else if (gramIO === '3s' || gramIO === '3p') {
+            if (ver === '') {
+                ver = (screeve === 'perf') ? 'უ' : 'ე';
             }
-            
-            // Fix 1: Linear, non-overlapping Formant Tracker for Series III
-            if (screeve === "perf") {
-                slots.ts = (tsInput === "eb" || tsInput === "ებ") ? "ებ" : "";
-                slots.formant = "ი";
-            } else if (screeve === "plup") {
-                if (tsInput === "eb" || tsInput === "ებ") {
-                    slots.ts = "ებ";
-                    slots.formant = "ინ";
-                } else {
-                    slots.ts = "";
-                    slots.formant = ""; 
-                }
-            } else if (screeve === "perf_sub") {
-                // Perfect Subjunctive handles formant markers cleanly without leaking into "ინ"
-                if (tsInput === "eb" || tsInput === "ებ") {
-                    slots.ts = "ებ";
-                    slots.formant = "ინო"; 
-                } else {
-                    slots.ts = "";
-                    slots.formant = "ო"; // Sets the target "-ო-" formant for null-suffix verbs
-                }
-            }
-            
-            if (screeve === "perf") {
-                slots.end = (subj === "3s") ? "ა" : (subj === "3p") ? "ან" : (subj.endsWith("p")) ? "თ" : "";
-            } else if (screeve === "plup") {
-                slots.end = (effectiveObj === "3p") ? "ნენ" : "ა";
-            } else if (screeve === "perf_sub") {
-                slots.end = "ს"; 
-            }
+            if (gramIO === '3p') needsPluralT = true;
+        }
+
+        if ((gramIO === '3s' || gramIO === '3p') && (gramSubj === '1s' || gramSubj === '1p')) {
+            pref = 'ვ';
+        }
+                if (gramSubj === '2p') needsPluralT = true;
+
+    } else {
+        const activeObj = (ioObj !== 'none' && ioObj !== '3s' && ioObj !== '3p') ? ioObj :
+                          (doObj !== 'none' && doObj !== '3s' && doObj !== '3p') ? doObj : 'none';
+
+        if (activeObj === '1s') {
+            pref = 'მ';
+        } else if (activeObj === '1p') {
+            pref = 'გვ';
+        } else if (activeObj === '2s') {
+            pref = 'გ';
+        } else if (activeObj === '2p') {
+            pref = 'გ';
+            needsPluralT = true;
+        } else if (subj === '1s' || subj === '1p') {
+            pref = 'ვ';
+        }
+
+        if (subj === '2p') needsPluralT = true;
+
+        if ((ioObj === '3s' || ioObj === '3p') && ver === '') {
+            ver = 'უ';
         }
     }
 
+    const nextChar = ver || root[0] || '';
+    if (pref === 'ვ' && (nextChar === 'უ' || nextChar === 'ო')) {
+        pref = '';
+    }
 
-    else if (vClass === "2") {
-        if (!isPresSeries) slots.pv = pv;
-        if (isSeriesII) slots.ts = "";
+// 4. SCREEVE FORMANT & SUBJECT SUFFIX
 
-        if (iObj !== "none") {
-            slots.ver = "ე"; 
-            if (iObj === "1s") slots.pref = "მ";
-            else if (iObj === "1p") slots.pref = "გვ";
-            else if (iObj === "2s" || iObj === "2p") slots.pref = "გ";
-            else if (iObj === "3") slots.pref = getHSetPrefix(root);
-            if (subj.startsWith("1")) slots.pref = "ვ" + slots.pref;
-        } else {
-            if (subj.startsWith("1")) slots.pref = "ვ";
-        }
+    let formant = '';
+    let suffix = '';
 
-        if (isSeriesI) {
-            if (["impf", "cond", "pres_sub", "fut_sub"].includes(screeve)) {
-                slots.formant = "ოდ"; slots.end = (subj === "3s") ? "ა" : (subj === "3p") ? "ნენ" : (subj.endsWith("p")) ? "ით" : "ი";
-            } else {
-                slots.end = (subj === "3s") ? "ა" : (subj === "3p") ? "იან" : (subj.endsWith("p")) ? "თ" : "ი";
-            }
-        } else if (isSeriesII) {
-            if (screeve === "aor") {
-                if (subj === "3s") {
-                    // Check if the verb has an active 'ი' or 'ე' versioner prefix
-                    if (slots.ver === "ი" || slots.ver === "ე") {
-                        // Fix: Set the dynamic 3s ending. You can change this to "ე" or "ო" 
-                        // depending on how you wish to flag the sub-root class (e.g. -მალ-ა vs -ბად-ა/ე/ო)
-                        slots.end = "ა"; 
-                    } else {
-                        slots.end = "ა"; // Standard fallback for default root passives
-                    }
-                } else if (subj === "3p") {
-                    slots.end = "ნენ";
-                } else if (subj.endsWith("p")) {
-                    slots.end = "ით";
-                } else {
-                    // Fix: 1st and 2nd person singular subjects (1s, 2s) end in "-ე"
-                    slots.end = "ე";
-                }
-            } else {
-                slots.formant = "ო"; 
-                slots.end = (subj === "3s") ? "ს" : (subj === "3p") ? "ნენ" : (subj.endsWith("p")) ? "თ" : "";
-            }
-        } else if (isSeriesIII) {
-            slots.pv = pv; 
-            slots.ts = ""; // Clears the real thematic suffix for Series III
-
-            // Pure Logic: Derive the participle marker directly from your actual thematic suffix variable
-            if (tsInput === "eb" || tsInput === "ებ" || tsInput === "av" || tsInput === "ავ") {
-                slots.formant = "ულ"; // E.g., დამალულა (from დამალვა / av)
-            } else {
-                // Null-suffix passives / root passives
-                if (root.endsWith("რ") || root.endsWith("ლ")) {
-                    slots.formant = "ალ"; // E.g., მკვდალა (from კვდომა)
-                } else {
-                    slots.formant = "ილ"; // E.g., გაზრდილა (from გაზრდა)
-                }
-            }
-
-            // Route auxiliary endings based on exact screeve parameters
-            if (screeve === "perf") {
-                if (subj === "1s") slots.end = "ვარ";
-                else if (subj === "1p") slots.end = "ვართ";
-                else if (subj === "2s") slots.end = "ხარ";
-                else if (subj === "2p") slots.end = "ხართ";
-                else if (subj === "3s") slots.end = "ა";
-                else if (subj === "3p") slots.end = "ან";
-            } else if (screeve === "plup") {
-                slots.formant = slots.formant + "იყ"; 
-                if (subj === "1s" || subj === "2s") slots.end = "ო";
-                else if (subj === "1p" || subj === "2p") slots.end = "ით";
-                else if (subj === "3s") slots.end = "ა";
-                else if (subj === "3p") slots.end = "ნენ";
-            } else if (screeve === "perf_sub") {
-                slots.formant = slots.formant + "იყ";
-                if (subj === "3p") slots.end = "ონ";
-                else if (subj.endsWith("p")) slots.end = "ოთ";
-                else slots.end = "ოს";
-            }
+    if (screeve === 'pres' || screeve === 'fut') {
+        if (subj === '3s') {
+            suffix = 'ს';
+        } else if (subj === '3p') {
+            suffix = (tsInput === 'ი') ? 'ან' : 'ენ';
+        } else if (needsPluralT) {
+            suffix = 'თ';
         }
     } 
+    else if (screeve === 'impf' || screeve === 'cond') {
+        formant = 'დ';
+        if (subj === '1s' || subj === '2s') {
+            suffix = 'ი';
+        } else if (subj === '1p' || subj === '2p') {
+            suffix = 'ით';
+        } else if (subj === '3s') {
+            suffix = 'ა';
+        } else if (subj === '3p') {
+            suffix = 'ნენ';
+        }
+    } 
+    else if (screeve === 'pres_sub' || screeve === 'fut_sub') {
+        formant = 'დ';
+        if (subj === '1s' || subj === '2s') {
+            suffix = 'ე';
+        } else if (subj === '1p' || subj === '2p') {
+            suffix = 'ეთ';
+        } else if (subj === '3s') {
+            suffix = 'ეს';
+        } else if (subj === '3p') {
+            suffix = 'ნენ';
+        }
+    }
+    else if (screeve === 'aor') {
+        // Infer strong aorist (-ი / -ა) for -ი thematic verbs (e.g., ჭრის -> დაჭერი), weak (-ე / -ა) otherwise
+        const isStrong = (tsInput === 'ი');
+        const baseVowel = isStrong ? 'ი' : 'ე';
 
-	else if (vClass === "3") {
-        if (isFutSeries) { 
-            slots.pv = pv; 
-            slots.ts = "ებ";
-            slots.ver = (iObj !== "none") ? "უ" : "ი"; 
+        if (subj === '1s' || subj === '2s') {
+            suffix = baseVowel;
+        } else if (subj === '1p' || subj === '2p') {
+            suffix = baseVowel + 'თ';
+        } else if (subj === '3s') {
+            // Note: -ებ verbs take -ა (ააშენა), while -ავ/-ამ/-ობ/strong often take -ა or -ო (დახატა, დაათბო)
+            suffix = 'ა';
+        } else if (subj === '3p') {
+            suffix = 'ეს';
+        }
+    }
+    else if (screeve === 'opt') {
+        // Optative: -ო for weak verbs, -ა for strong (-ი TS) verbs
+        const isStrong = (tsInput === 'ი');
+        const optVowel = isStrong ? 'ა' : 'ო';
+
+        if (subj === '1s' || subj === '2s') {
+            suffix = optVowel;
+        } else if (subj === '1p' || subj === '2p') {
+            suffix = optVowel + 'თ';
+        } else if (subj === '3s') {
+            suffix = optVowel + 'ს';
+        } else if (subj === '3p') {
+            suffix = optVowel + 'ნ';
+        }
+     }
+          else if (series3.includes(screeve)) {
+        const gramSubj = (doObj === 'none') ? '3s' : doObj;
+        if (screeve === 'perf') {
+            // -ავ and -ამ verbs take -ს (დამიხატავს), others take -ია (დამიწერია, ამიშენებია)
+            if (tsInput === 'ავ' || tsInput === 'ამ') {
+                formant = '';
+                if (gramSubj === '3s' || gramSubj === '3p') {
+                    suffix = needsPluralT ? 'თ' : 'ს';
+                } else if (gramSubj === '1s' || gramSubj === '2s') {
+                    suffix = 'ვარ';
+                } else if (gramSubj === '1p' || gramSubj === '2p') {
+                    suffix = 'ვართ';
+                }
+            } else {
+                formant = 'ი';
+                if (gramSubj === '3s' || gramSubj === '3p') {
+                    suffix = needsPluralT ? 'ათ' : 'ა';
+                } else if (gramSubj === '1s' || gramSubj === '2s') {
+                    suffix = 'ვარ';
+                } else if (gramSubj === '1p' || gramSubj === '2p') {
+                    suffix = 'ვართ';
+                }
+            }
         } 
-        else if (isSeriesII || isSeriesIII) { 
-            slots.pv = pv; 
-        }
-
-        if (!isSeriesIII) {
-            slots.pref = computeStandardPrefixes(subj, dObj, iObj, root);
-
-            // FIX FOR TYPE 3: Automatically enforce the relative "ე" versioner vowel 
-            // for Series I & II when an indirect object is active!
-            if (iObj !== "none") {
-                slots.ver = "ე";
+        else if (screeve === 'plup') {
+            // -ებ verbs insert -ინ- formant (ამეშენებინა)
+            formant = (tsInput === 'ებ') ? 'ინ' : '';
+            if (gramSubj === '3s' || gramSubj === '3p') {
+                suffix = needsPluralT ? 'ათ' : 'ა';
+            } else if (gramSubj === '1s' || gramSubj === '2s') {
+                suffix = 'ი';
+            } else if (gramSubj === '1p' || gramSubj === '2p') {
+                suffix = 'ით';
             }
-
-            if (isSeriesI) {
-                if (["impf", "cond", "pres_sub", "fut_sub"].includes(screeve)) {
-                    slots.formant = "დ"; 
-                    slots.end = (subj === "3s") ? "ა" : (subj === "3p") ? "ნენ" : (subj.endsWith("p") || effectiveObj === "2p") ? "ით" : "ი";
-                } else {
-                    // Logic breakdown based purely on subject values
-                    if (subj === "3s") {
-                        slots.end = "ს";
-                    } else if (subj === "3p") {
-                        slots.end = "ენ";
-                    } else if (subj.endsWith("p") || effectiveObj === "2p") {
-                        // Fix: Pure logic check for the active thematic vowel suffix
-                        if (slots.ts === "ებ" || slots.ts === "eb") {
-                            slots.end = "ით"; // E.g., ვილაპარაკებით (Future)
-                        } else {
-                            slots.end = "თ";  // E.g., ვლაპარაკობთ (Present)
-                        }
-                    } else {
-                        // FIX: Only root-only (suffixless) verbs get "-ი" in 1s/2s present/future
-                        if (!slots.ts || slots.ts === "") {
-                            slots.end = "ი"; // E.g., ვყეფ -> ვყეფი (1s)
-                        } else {
-                            slots.end = "";  // E.g., ვლაპარაკობ -> ვლაპარაკობ (1s)
-                        }
-                    }
-                }
-            } else if (isSeriesII) {
-                if (screeve === "aor") {
-                    slots.ts = ""; 
-                    
-                    // FIX: Direct logic to handle 1st/2nd person vs 3rd person indirect objects
-                    if (iObj !== "none") {
-                        if (iObj.startsWith("1") || iObj.startsWith("2")) {
-                            slots.ver = "ე"; // e.g., ვ-ე-ლაპარაკე (1s subject), გვ-ე-ლაპარაკა (3s subject)
-                        } else {
-                            slots.ver = "უ"; // 3rd person object uses "უ" in Aorist, e.g., ვ-უ-ლაპარაკე
-                        }
-                    } else {
-                        slots.ver = "ი";     // Subjective baseline
-                    }
-
-                    if (subj === "3s" || subj === "3p") {
-                        slots.end = (subj === "3s") ? "ა" : "ეს";
-                    } else {
-                        slots.end = (subj.endsWith("p") || effectiveObj === "2p") ? "ეთ" : "ე";
-                    }
-                } else { 
-                    // Optative Screeve Logic
-                    // FIX: Match the same relative versioner rules for Optative
-                    if (iObj !== "none") {
-                        slots.ver = (iObj.startsWith("1") || iObj.startsWith("2")) ? "ე" : "უ";
-                    } else {
-                        slots.ver = "ი";
-                    }
-                    
-                    slots.ts = "";
-                    slots.formant = "ო"; 
-                    slots.end = (subj === "3s") ? "ს" : (subj === "3p") ? "ნ" : (subj.endsWith("p") || effectiveObj === "2p") ? "ით" : "";
-                }
-            }
-        } else { 
-            // Fix 1: Inversion Versioner Shift (Pluperfect and Perfect Subjunctive use "ე", Perfect uses "უ")
-            slots.ver = (screeve === "plup" || screeve === "perf_sub") ? "ე" : "უ";
-
-            // Establish standard Series III inverted dative/object prefixes
-            if (subj === "1s") slots.pref = "მ";
-            else if (subj === "1p") slots.pref = "გვ";
-            else if (subj.startsWith("2")) slots.pref = "გ";
-            
-            // Fix 2: Isolate the three separate screeves to manage suffixes and formants cleanly
-            if (screeve === "perf") {
-                // FIX 1: Shift versioner 'უ' to 'ი' for 1st/2nd person inverted subjects
-                if (["მ", "გვ", "გ"].includes(slots.pref)) {
-                    slots.ver = "ი";
-                }
-                
-                // Perfect drops the thematic suffix 
-                slots.ts = ""; 
-                slots.formant = "ი"; 
-
-                // FIX 2: Ensure the "-ა-" is preserved before the plural "-თ"
-                if (subj === "3p") {
-                    slots.end = "ან";   // ულაპარაკი-ან (or ულაპარაკი-ა-თ depending on style)
-                } else if (subj.endsWith("p")) {
-                    slots.end = "ათ";  // გვ-ი-ლაპარაკ-ი-ათ, გ-ი-ლაპარაკ-ი-ათ
-                } else {
-                    slots.end = "ა";   // მ-ი-ლაპარაკ-ი-ა, გ-ი-ლაპარაკ-ი-ა, უ-ლაპარაკ-ი-ა
-                }
-            } else if (screeve === "perf_sub") {
-                // Perfect Subjunctive keeps the "ებ" suffix, using your target "-ო-" formant layout
-                slots.ts = "ებ";
-                slots.formant = "ო"; 
-                // Grammatical alignment is inverted, so endings map to 3rd person target markers
-                slots.end = (subj === "3s") ? "ს" : (subj === "3p") ? "ნ" : (subj.endsWith("p")) ? "თ" : "";
+        } 
+        else if (screeve === 'perf_sub') {
+            formant = (tsInput === 'ებ') ? 'ინ' : '';
+            if (gramSubj === '3s' || gramSubj === '3p') {
+                suffix = needsPluralT ? 'ოთ' : 'ოს';
+            } else if (gramSubj === '1s' || gramSubj === '2s') {
+                suffix = 'ო';
+            } else if (gramSubj === '1p' || gramSubj === '2p') {
+                suffix = 'ოთ';
             }
         }
     }
 
-
-    else if (vClass === "4") {
-        slots.ts = ""; 
-
-        // Fix 1: Inverted Prefix Alignment. Type 4 verbs assign object prefixes 
-        // to the LOGICAL subject (tracked by your 'subj' variable)
-        if (subj === "1s") slots.pref = "მ";
-        else if (subj === "1p") slots.pref = "გვ";
-        else if (subj.startsWith("2")) slots.pref = "გ";
-        else {
-            // If logical subject is 3rd person, check if a 1st person logical object triggers "ვ-"
-            if (effectiveObj.startsWith("1")) {
-                slots.pref = "ვ";
-            } else {
-                slots.pref = getHSetPrefix(root);
-            }
-        }
-
-        if (isSeriesI) {
-            // Fix 2: Dynamically shift versioner vowel based on logical subject
-            if (subj.startsWith("1") || subj.startsWith("2")) slots.ver = "ი";
-            else slots.ver = "უ";
-            
-            // Fix 3: Strip H-Set only if there isn't a 1st person grammatical subject active
-            if (subj.startsWith("3") && !effectiveObj.startsWith("1")) {
-                slots.pref = "";
-            }
-
-            if (["impf", "cond", "pres_sub", "fut_sub"].includes(screeve)) {
-                slots.formant = "დ"; 
-                slots.end = (effectiveObj === "3s") ? "ა" : (effectiveObj === "3p") ? "ნენ" : (effectiveObj.endsWith("p")) ? "ით" : "ი";
-            } else {
-                if (effectiveObj === "1p" || effectiveObj === "2p" || effectiveObj === "3p") slots.end = "თ";
-                else slots.end = "ს";
-            }
-        } else if (isSeriesII || isSeriesIII) {
-            slots.pv = pv;
-
-            if (isSeriesIII) {
-                slots.ver = "ე"; 
-                if (subj.startsWith("3") && !effectiveObj.startsWith("1")) slots.pref = ""; 
-            } else {
-                // Fix: Expanded to recognize all primary regular Georgian stative roots
-                const isStativeRoot = [
-                    "ძ", "ძინ",             // to sleep (ძილი)
-                    "დუმ",                  // to be silent (დუმილი)
-                    "ღვიძ", "ღვიძარ",       // to be awake (ღვიძილი)
-                    "ფრთხ",                 // to be on guard/timid (ფრთხობა)
-                    "წოლ", "წვ",            // to be lying down (წოლა)
-                    "ჯდ", "ზი",             // to be sitting (ჯდომა)
-                    "დგ"                    // to be standing (დგომა)
-                   
-                ].includes(root);
- 
-
-                if (isStativeRoot) {
-                    slots.ver = "ე"; 
-
-                    if (screeve === "opt") {
-                        slots.ts = "ებ";
-                        slots.formant = "ოდ";
-                    }
-                } else {
-                    slots.ver = "უ";   
-                    slots.pref = "";  
-                    slots.formant = "დ"; 
-                }
-            }
-
-            if (screeve === "aor") {
-                slots.end = (effectiveObj === "3s") ? "ა" : (effectiveObj === "3p") ? "ნენ" : (effectiveObj.endsWith("p")) ? "ით" : "ი";
-            } else if (screeve === "perf") {
-                slots.formant = "ი";
-                slots.end = (effectiveObj === "3s") ? "ა" : (effectiveObj === "3p") ? "ან" : (effectiveObj.endsWith("p")) ? "თ" : "";
-            } else if (screeve === "opt") {
-                // Fix 2: Explicitly enforce the structural optative plural/subjunctive ending "ეს" 
-                // so it maps seamlessly into the "-ოდ-ე-ს" track and avoids truncating to "-ოდს"
-                slots.end = "ეს";
-            } else { 
-                if (!slots.formant) slots.formant = "ო"; 
-                slots.end = (effectiveObj === "3s") ? "ს" : (effectiveObj === "3p") ? "ნ" : (effectiveObj.endsWith("p")) ? "თ" : "";
-            }
-        }
-    }
-
-    
-        
-    // 1. Separate 1st/2nd person plurals from 3rd person plurals for precise routing
-    const speechActPlural = subj === "1p" || subj === "2p";
-    const thirdPersPluralSubj = subj === "3p";
-    
-    
-    const objIsPlural = dObj === "2p" || iObj === "2p" || 
-                        (isSeriesIII && (vClass === "1" || vClass === "3") && (dObj === "3p" || iObj === "3p"));
+    // 5. ASSEMBLE & RENDER
 
 
-    // 2. High-priority 3rd person plural subject endings that inherently block any object -თ 
-    const structuralPluralEnds = ["ან", "ენ", "ეს", "ნენ", "ნ"];
-    
-    // FIX: Class 4 verbs use "ს" as a singular baseline that MUST morph into "-თ" for 3rd person plural subjects
-    const hasStructuralPlural = structuralPluralEnds.includes(slots.end) || (vClass === "4" && slots.end === "ს" && !thirdPersPluralSubj);
+    // 5. ASSEMBLE & RENDER
+    const slots = [pv, pref, ver, root, ts, formant, suffix];
+    const finalWord = slots.join('');
+    const breakdownStr = slots.map(s => s === '' ? 'Ø' : s).join(' - ');
 
-    // 3. Evaluate if a -თ suffix should be appended
-    if (speechActPlural || objIsPlural || (thirdPersPluralSubj && (vClass === "4" || isSeriesIII))) {
-        
-        // Special structural rule: A 3rd person singular subject marker "ს" drops entirely 
-        // when an object plural "-თ" is appended (e.g., დაგიმალავს -> დაგიმალავთ)
-        // OR when a Class 4 verb shifts to a 3p plural subject (e.g., უყვარს -> უყვართ)
-        if ((objIsPlural && !speechActPlural && slots.end === "ს") || (thirdPersPluralSubj && vClass === "4" && slots.end === "ს")) {
-            slots.end = "";
-        }
+    wordEl.textContent = finalWord;
+    breakdownEl.textContent = breakdownStr;
+        const seriesLabel = series3.includes(screeve) ? 'Series III' : (series2.includes(screeve) ? 'Series II' : 'Series I');
+    metaEl.textContent = `Class 1 | ${seriesLabel} (${screeve.toUpperCase()}) | Subj: ${subj} | DO: ${doObj} | IO: ${ioObj}`;
 
-        // Standard suffix blending transformation rules
-        if (slots.end === "ა") {
-            slots.end = "ათ";
-        } else if (slots.end === "ე") {
-            slots.end = "ეთ";
-        } else if (slots.end === "ი") {
-            // FIX: Allow 'ი' to 'ით' conversion for 1p/2p subjects OR valid object plurals
-            if (speechActPlural || (objIsPlural && (vClass === "1" || isSeriesIII))) {
-                slots.end = "ით";
-            }
-        } else if (slots.end === "ო") {
-            slots.end = "ოთ";
-        } else if (!slots.end.endsWith("თ")) {
-            // FIX: Safeguard appends for all valid plural configurations
-            if (speechActPlural || thirdPersPluralSubj || (objIsPlural && (vClass === "1" || isSeriesIII)) || dObj === "2p" || iObj === "2p") {
-                slots.end = slots.end + "თ";
-            }
-        }
-    }
-
-    // String compilation and display execution
-    const combinedWord = slots.pv + slots.pref + slots.ver + slots.root + slots.ts + slots.formant + slots.end;
-
-    
-    document.getElementById('word').innerText = combinedWord;
-    document.getElementById('breakdown').innerText = 
-        `${slots.pv||'Ø'} · ${slots.pref||'Ø'} · ${slots.ver||'Ø'} · ${slots.root} · ${slots.ts||'Ø'} · ${slots.formant||'Ø'} · ${slots.end||'Ø'}`;
-    
-    document.getElementById('meta-info').innerText = 
-        `Structural Track: Class ${vClass} | TAM Grid Group: ${screeve.toUpperCase()}`;
 }
 
 function copyResultToClipboard() {
-    const wordText = document.getElementById('word').innerText;
-    if (wordText === "-" || wordText === "") return;
-
-    navigator.clipboard.writeText(wordText).then(() => {
-        const copyBtn = document.getElementById('btn-copy');
-        const origText = copyBtn.innerText;
-        copyBtn.innerText = "Copied! ✓";
-        setTimeout(() => { copyBtn.innerText = origText; }, 1500);
-    }).catch(err => {
-        console.error("Could not copy word: ", err);
-    });
+    const word = document.getElementById('word').textContent;
+    if (word && word !== '-') {
+        navigator.clipboard.writeText(word);
+        const btn = document.getElementById('btn-copy');
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = orig, 1200);
+    }
 }
 
 function resetEngineFields() {
     document.getElementById('conjugatorForm').reset();
-    document.getElementById('word').innerText = "-";
-    document.getElementById('breakdown').innerText = "PV - PREF - VER - ROOT - TS - FORMANT - SUFFIX";
-    document.getElementById('meta-info').innerText = "Engine Neutral";
+    document.getElementById('word').textContent = '-';
+    document.getElementById('breakdown').textContent = 'PV - PREF - VER - ROOT - TS - FORMANT - SUFFIX';
+    document.getElementById('meta-info').textContent = 'Engine Neutral';
 }
+
 </script>
 </body>
 </html>
