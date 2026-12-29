@@ -164,10 +164,12 @@ function executeConjugationEngine() {
     const series2 = ['aor', 'opt'];
     const series3 = ['perf', 'plup', 'perf_sub'];
 
-    if ((vClass !== '1' && vClass !== '2') || (!series1Present.includes(screeve) && !series1Future.includes(screeve) && !series2.includes(screeve) && !series3.includes(screeve))) {
-        metaEl.textContent = "Scope Notice: Currently configured for Class 1 & Class 2 only.";
+
+        if ((vClass !== '1' && vClass !== '2' && vClass !== '3') || (!series1Present.includes(screeve) && !series1Future.includes(screeve) && !series2.includes(screeve) && !series3.includes(screeve))) {
+        metaEl.textContent = "Scope Notice: Currently configured for Class 1, 2 & 3 only.";
         return;
     }
+
 
        // 1. PREVERB SLOT (Active in Series I Future, Series II, and Series III)
     const pv = (series1Future.includes(screeve) || series2.includes(screeve) || series3.includes(screeve)) ? pvInput : '';     
@@ -192,9 +194,15 @@ function executeConjugationEngine() {
         // 2. Series III (Intransitive: Participle + Copula, NO inversion)
         if (series3.includes(screeve)) {
             ver = '';
-            // Passive participle: -ილ- (for root/-ი verbs) or -ებულ- (for -ებ/-ავ/-ობ verbs)
-            const partSuffix = (tsInput === 'ებ' || tsInput === 'ავ' || tsInput === 'ობ') ? 'ებულ' : 'ილ';
+            // Passive participle: -ებულ- (-ებ/-ობ), -ულ- (-ავ/-ამ), or -ილ- (root/-ი)
+            let partSuffix = 'ილ';
+            if (tsInput === 'ებ' || tsInput === 'ობ') {
+                partSuffix = 'ებულ';
+            } else if (tsInput === 'ავ' || tsInput === 'ამ') {
+                partSuffix = 'ულ';
+            }
             ts = partSuffix;
+
 
             if (screeve === 'perf') {
                 if (subj === '1s') { pref = 'ვ'; suffix = 'ვარ'; }
@@ -283,6 +291,134 @@ function executeConjugationEngine() {
         metaEl.textContent = `Class 2 | ${seriesLabel} (${screeve.toUpperCase()}) | Subj: ${subj} | IO: ${ioObj}`;
         return;
     }
+    
+        if (vClass === '3') {
+        let pref = '';
+        let ts = '';
+        let formant = '';
+        let suffix = '';
+        let needsPluralT = false;
+
+        // Class 3 medials generally do not use spatial preverbs (unless explicitly needed)
+        const medialPv = '';
+
+        // 1. SERIES III (Inversion: Logical Subject -> Grammatical IO; takes -ია even for -ავ verbs)
+        if (series3.includes(screeve)) {
+            const gramIO = subj;
+
+            if (gramIO === '1s') {
+                pref = 'მ';
+                if (ver === '') ver = (screeve === 'perf') ? 'ი' : 'ე';
+            } else if (gramIO === '1p') {
+                pref = 'გვ';
+                if (ver === '') ver = (screeve === 'perf') ? 'ი' : 'ე';
+            } else if (gramIO === '2s') {
+                pref = 'გ';
+                if (ver === '') ver = (screeve === 'perf') ? 'ი' : 'ე';
+            } else if (gramIO === '2p') {
+                pref = 'გ';
+                needsPluralT = true;
+                if (ver === '') ver = (screeve === 'perf') ? 'ი' : 'ე';
+            } else if (gramIO === '3s' || gramIO === '3p') {
+                if (ver === '') ver = (screeve === 'perf') ? 'უ' : 'ე';
+                if (gramIO === '3p') needsPluralT = true;
+            }
+
+            if (screeve === 'perf') {
+                ts = '';
+                formant = 'ი';
+                suffix = needsPluralT ? 'ათ' : 'ა';
+            } else if (screeve === 'plup') {
+                ts = '';
+                formant = '';
+                suffix = needsPluralT ? 'ათ' : 'ა';
+            } else if (screeve === 'perf_sub') {
+                ts = '';
+                formant = '';
+                suffix = needsPluralT ? 'ოთ' : 'ოს';
+            }
+        }
+        // 2. SERIES I & II (Direct Agreement)
+        else {
+            const hasIO = (ioObj !== 'none');
+
+            // Prefix resolution (IO markers block Subject ვ-)
+            if (ioObj === '1s') { pref = 'მ'; }
+            else if (ioObj === '1p') { pref = 'გვ'; }
+            else if (ioObj === '2s') { pref = 'გ'; }
+            else if (ioObj === '2p') { pref = 'გ'; needsPluralT = true; }
+            else if (subj === '1s' || subj === '1p') { pref = 'ვ'; }
+
+            if (subj === '2p') needsPluralT = true;
+
+            // Versioner & Thematic Suffix rules for Class 3
+            if (series1Present.includes(screeve)) {
+                ts = tsInput;
+                if ((ioObj === '3s' || ioObj === '3p') && ver === '') {
+                    ver = 'უ';
+                }
+            } else if (series1Future.includes(screeve)) {
+                // Future sub-series takes ი- (or უ- for 3IO) + -ებ thematic suffix
+                ts = 'ებ';
+                if (ver === '') {
+                    ver = (ioObj === '3s' || ioObj === '3p') ? 'უ' : 'ი';
+                }
+            } else if (series2.includes(screeve)) {
+                // Series II drops thematic suffix and takes ი- (or უ- for 3IO)
+                ts = '';
+                if (ver === '') {
+                    ver = (ioObj === '3s' || ioObj === '3p') ? 'უ' : 'ი';
+                }
+            }
+
+            // Phonological rule: 1st-person ვ- drops before უ- or ო-
+            const nextChar = ver || root[0] || '';
+            if (pref === 'ვ' && (nextChar === 'უ' || nextChar === 'ო')) {
+                pref = '';
+            }
+
+            // Endings
+            if (screeve === 'pres' || screeve === 'fut') {
+                if (subj === '3s') {
+                    suffix = 'ს';
+                } else if (subj === '3p') {
+                    suffix = (ts === 'ი') ? 'ან' : 'ენ';
+                } else if (needsPluralT) {
+                    suffix = 'თ';
+                }
+            } else if (screeve === 'impf' || screeve === 'cond') {
+                formant = 'დ';
+                if (subj === '1s' || subj === '2s') suffix = 'ი';
+                else if (subj === '1p' || subj === '2p') suffix = 'ით';
+                else if (subj === '3s') suffix = 'ა';
+                else if (subj === '3p') suffix = 'ნენ';
+            } else if (screeve === 'pres_sub' || screeve === 'fut_sub') {
+                formant = 'დ';
+                if (subj === '1s' || subj === '2s') suffix = 'ე';
+                else if (subj === '1p' || subj === '2p') suffix = 'ეთ';
+                else if (subj === '3s') suffix = 'ეს';
+                else if (subj === '3p') suffix = 'ნენ';
+            } else if (screeve === 'aor') {
+                if (subj === '1s' || subj === '2s') suffix = 'ე';
+                else if (subj === '1p' || subj === '2p') suffix = 'ეთ';
+                else if (subj === '3s') suffix = 'ა';
+                else if (subj === '3p') suffix = 'ეს';
+            } else if (screeve === 'opt') {
+                if (subj === '1s' || subj === '2s') suffix = 'ო';
+                else if (subj === '1p' || subj === '2p') suffix = 'ოთ';
+                else if (subj === '3s') suffix = 'ოს';
+                else if (subj === '3p') suffix = 'ონ';
+            }
+        }
+
+        const slots = [medialPv, pref, ver, root, ts, formant, suffix];
+        wordEl.textContent = slots.join('');
+        breakdownEl.textContent = slots.map(s => s === '' ? 'Ø' : s).join(' - ');
+        const seriesLabel = series3.includes(screeve) ? 'Series III' : (series2.includes(screeve) ? 'Series II' : 'Series I');
+        metaEl.textContent = `Class 3 | ${seriesLabel} (${screeve.toUpperCase()}) | Subj: ${subj} | IO: ${ioObj}`;
+        return;
+    }
+
 
 	
 
