@@ -336,14 +336,13 @@ function executeConjugationEngine() {
                 }
             }
         } 
-        else if (screeve === 'plup') {
-            // -ებ verbs insert -ინ- formant (ამეშენებინა)
+          else if (screeve === 'plup') {
             formant = (tsInput === 'ებ') ? 'ინ' : '';
             if (gramSubj === '3s' || gramSubj === '3p') {
                 suffix = needsPluralT ? 'ათ' : 'ა';
-            } else if (gramSubj === '1s' || gramSubj === '2s') {
+            } else if (gramSubj === '1s' || gramSubj === '1p' || gramSubj === '2s') {
                 suffix = 'ი';
-            } else if (gramSubj === '1p' || gramSubj === '2p') {
+            } else if (gramSubj === '2p') {
                 suffix = 'ით';
             }
         } 
@@ -351,9 +350,9 @@ function executeConjugationEngine() {
             formant = (tsInput === 'ებ') ? 'ინ' : '';
             if (gramSubj === '3s' || gramSubj === '3p') {
                 suffix = needsPluralT ? 'ოთ' : 'ოს';
-            } else if (gramSubj === '1s' || gramSubj === '2s') {
+            } else if (gramSubj === '1s' || gramSubj === '1p' || gramSubj === '2s') {
                 suffix = 'ო';
-            } else if (gramSubj === '1p' || gramSubj === '2p') {
+            } else if (gramSubj === '2p') {
                 suffix = 'ოთ';
             }
         }
