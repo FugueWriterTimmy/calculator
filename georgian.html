@@ -2,7 +2,7 @@
 <html lang="ka">
 <head>
     <meta charset="UTF-8">
-    <title>Universal Georgian Verb Engine</title>
+    <title>Georgian Verb Conjugator</title>
 <style>
     :root {
         --bg-body: #121214;
@@ -73,9 +73,6 @@
     <h1>GEORGIAN VERB CONJUGATOR</h1>
     
     <form id="conjugatorForm">
-        <div class="grid">
-            <!-- LEXICON -->
-            <div>
                 <label>Verb Root</label>
                 <input type="text" id="root" value="" placeholder="e.g. წერ, ხატ, ცეკვ, უყვარ">
                 
@@ -100,34 +97,30 @@
                     <option value="4">Class 4 (Indirect / Stative / Emotion)</option>
                 </select>
             </div>
-
-            <!-- SCREEVES -->
             <div>
                 <label>Screeve</label>
                 <select id="screeve" size="11" style="height: 265px;">
-                    <optgroup label="Series I (Present Sub-Series)">
+                    <optgroup label="Series I (Present)">
                         <option value="pres" selected>Present Indicative</option>
                         <option value="impf">Imperfect</option>
                         <option value="pres_sub">Present Subjunctive</option>
                     </optgroup>
-                    <optgroup label="Series I (Future Sub-Series)">
+                    <optgroup label="Series I (Future)">
                         <option value="fut">Future Indicative</option>
                         <option value="cond">Conditional</option>
                         <option value="fut_sub">Future Subjunctive</option>
                     </optgroup>
-                    <optgroup label="Series II (Aorist Set)">
+                    <optgroup label="Series II (Aorist)">
                         <option value="aor">Aorist (Simple Past)</option>
                         <option value="opt">Optative</option>
                     </optgroup>
-                    <optgroup label="Series III (Perfect Set)">
+                    <optgroup label="Series III (Perfect)">
                         <option value="perf">Present Perfect</option>
                         <option value="plup">Pluperfect</option>
                         <option value="perf_sub">Perfect Subjunctive</option>
                     </optgroup>
                 </select>
             </div>
-
-            <!-- ARGUMENTS -->
             <div>
                 <label>Subject</label>
                 <select id="subj">
@@ -146,8 +139,6 @@
                 <label>Preverb</label>
                 <input type="text" id="pv" value="" placeholder="e.g. და, გა, მო">
             </div>
-
-            <!-- MORPHOLOGICAL SLOTS -->
             <div>
                 <label>Indirect Object</label>
                 <select id="io">
