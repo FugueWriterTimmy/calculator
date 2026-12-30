@@ -29,7 +29,7 @@
         --border-util: #cbd5e1;
         --text-main: #1f2937;
         --text-label: #4b5563;
-        --text-word: #111827;
+        --text-word: #000000;
         --text-muted: #6b7280;
         --accent: #008c95;
         --accent-hover: #00727a;
@@ -37,9 +37,10 @@
         --btn-copy-bg: #e0f2fe;
         --shadow: rgba(0, 0, 0, 0.08);
     }
-	    body.light-mode #word {
+        body.light-mode #word {
         text-shadow: none;
     }
+
 
     body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg-body); color: var(--text-main); padding: 30px; margin: 0; transition: background 0.25s, color 0.25s; }
     .app { max-width: 1100px; margin: auto; background: var(--bg-card); padding: 40px; border-radius: 12px; box-shadow: 0 8px 32px var(--shadow); border: 1px solid var(--border-color); transition: background 0.25s, border-color 0.25s; position: relative; }
@@ -247,8 +248,9 @@ const VERB_LEXICON = {
     'ცნ':   { s2Root: 'ცან',  s3Root: 'ცნ',   aorType: 'strong' }, // იცნობს -> ვიცანი, იცნო
     'პოვ':  { s2Root: 'პოვ',  s3Root: 'პოვ',  aorType: 'weak' },   // პოულობს -> ვიპოვე, იპოვა
     'ყიდ':  { s2Root: 'ყიდ',  s3Root: 'ყიდ',  aorType: 'weak' },   // ყიდულობს -> ვიყიდე, იყიდა
-    'სწავლ':{ s2Root: 'სწავლ',s3Root: 'სწავლ',aorType: 'weak' },   // სწავლობს -> ვისწავლე, ისწავლა
+    'სწავლ': { s2Root: 'სწავლ', s3Root: 'სწავლ', aorType: 'weak', futType: 'ulob' },
     'თხოვ': { s2Root: 'თხოვ', s3Root: 'თხოვ', aorType: 'weak' },   // თხოულობს -> ვითხოვე, ითხოვა
+
 
     // =========================================================================
     // 5. -ო 3s AORIST ENDING VERBS (Takes -ო instead of -ა in 3s Aorist)
@@ -413,7 +415,7 @@ function executeConjugationEngine() {
             else if (ioObj === '2p') { pref = 'გ'; needsPluralT = true; }
             else if (subj === '1s' || subj === '1p') { pref = 'ვ'; }
 
-            if (subj === '2p') needsPluralT = true;
+            if (subj === '1p' || subj === '2p') needsPluralT = true;
 
             // Thematic suffix in Series I (Class 2 passives normalize to -ებ-)
             if (!series2.includes(screeve)) {
@@ -530,7 +532,7 @@ function executeConjugationEngine() {
             else if (ioObj === '2p') { pref = 'გ'; needsPluralT = true; }
             else if (subj === '1s' || subj === '1p') { pref = 'ვ'; }
 
-            if (subj === '2p') needsPluralT = true;
+            if (subj === '1p' || subj === '2p') needsPluralT = true;
 
             // Versioner & Thematic Suffix rules for Class 3
             if (series1Present.includes(screeve)) {
@@ -784,11 +786,11 @@ if (ver === '') {
 
     if (tsInput === 'ევ' && evToIScreeves.includes(screeve)) {
         ts = 'ი';
-    } else if (tsInput === 'ულობ' && screeve === 'fut') {
+    } else if ((tsInput === 'ულობ' || lex.futType === 'ulob') && screeve === 'fut') {
         ts = 'ი';
     } else if (
         series2.includes(screeve) ||
-        (tsInput === 'ულობ' && (screeve === 'cond' || screeve === 'fut_sub' || series3.includes(screeve)))
+        ((tsInput === 'ულობ' || lex.futType === 'ulob') && (screeve === 'cond' || screeve === 'fut_sub' || series3.includes(screeve)))
     ) {
         ts = '';
     } else if (screeve === 'plup' || screeve === 'perf_sub') {
@@ -847,11 +849,11 @@ if (ver === '') {
             pref = 'ვ';
         }
 
-         if (subj === '2p') needsPluralT = true;
+         if (subj === '1p' || subj === '2p') needsPluralT = true;
 
         if ((ioObj === '3s' || ioObj === '3p') && ver === '' && !isNeutral3IO) {
             ver = 'უ';
-        } else if (tsInput === 'ულობ' && ver === '' && !isNeutral3IO && (series1Future.includes(screeve) || series2.includes(screeve))) {
+        } else if ((tsInput === 'ულობ' || lex.futType === 'ulob') && ver === '' && !isNeutral3IO && (series1Future.includes(screeve) || series2.includes(screeve))) {
             ver = 'ი';
         }
    }
