@@ -122,6 +122,7 @@
                     <option value="ი">i- (Subjective / Absolute Passive)</option>
                     <option value="უ">u- (Objective / Indirect)</option>
                     <option value="ე">e- (Relative Passive)</option>
+                    <option value="neutral_3io">Ø- (Neutral 3IO: ს-/ჰ-)</option>
                 </select>
             </div>
         </div>
@@ -152,6 +153,109 @@ function getThirdPersonIOMarker(rootStr) {
     return '';
 }
 
+const VERB_LEXICON = {
+    // =========================================================================
+    // 1. VOWEL INSERTION / EPENTHESIS IN SERIES II & III (Ø -> ა / ე)
+    // =========================================================================
+    'შლ':   { s2Root: 'შალ',  s3Root: 'შალ',  aorType: 'weak' },   // შლის -> გაშალა, გაუშლია (s3Root can be შლ for perf)
+    'თვლ':  { s2Root: 'თვალ', s3Root: 'თვლ',  aorType: 'weak' },   // თვლის -> დათვალა, დაუთვლია
+    'კვლ':  { s2Root: 'კვალ', s3Root: 'კვლ',  aorType: 'weak' },   // კვლის -> გაკვალა
+    'ხვნ':  { s2Root: 'ხან',  s3Root: 'ხნ',   aorType: 'weak' },   // ხნავს -> მოხნა (syncope)
+    'კრ':   { s2Root: 'კარ',  s3Root: 'კრ',   aorType: 'weak' },   // კრავს -> შეკრა (keeps კრ in most modern, კარ in old)
+    'ცვლ':  { s2Root: 'ცვალ', s3Root: 'ცვლ',  aorType: 'weak' },   // ცვლის -> შეცვალა, შეუცვლია
+    'ბრძოლ':{ s2Root: 'ბრძოლ',s3Root: 'ბრძოლ',aorType: 'weak' },   // იბრძვის -> იბრძოლა
+
+    // =========================================================================
+    // 2. VOWEL SYNCOPE (Dropping ა / ე / ო in Series II & III)
+    // =========================================================================
+    'კლ':   { s2Root: 'კლ',   s3Root: 'კლ',   aorType: 'weak' },   // კლავს -> მოკლა, მოუკლავს
+    'ხნ':   { s2Root: 'ხნ',   s3Root: 'ხნ',   aorType: 'weak' },   // ხნავს -> მოხნა, მოუხნავს
+    'ფქვ':  { s2Root: 'ფქვ',  s3Root: 'ფქვ',  aorType: 'weak' },   // ფქვავს -> დაფქვა, დაუფქვავს
+    'რწყ':  { s2Root: 'რწყ',  s3Root: 'რწყ',  aorType: 'weak' },   // რწყავს -> მორწყა, მოურწყავს
+    'ხმ':   { s2Root: 'ხმ',   s3Root: 'ხმ',   aorType: 'weak' },   // ახმობს -> გაახმო
+    'პობ':  { s2Root: 'პ',    s3Root: 'პ',    aorType: 'weak' },   // აპობს -> გააპო
+
+    // =========================================================================
+    // 3. ABLAUT ROOTS (ე -> ი in Series II & III)
+    // =========================================================================
+    'კრეფ': { s2Root: 'კრიფ', s3Root: 'კრიფ', aorType: 'weak' },   // კრეფს -> მოკრიფა, მოუკრეფია/მოუკრიფავს
+    'გრეხ': { s2Root: 'გრიხ', s3Root: 'გრიხ', aorType: 'weak' },   // გრეხს -> დაგრიხა
+    'ჩხვლეტ':{s2Root: 'ჩხვლიტ',s3Root: 'ჩხვლიტ',aorType: 'weak' },  // ჩხვლეტს -> უჩხვლიტა
+    'ხვრეტ':{ s2Root: 'ხვრიტ',s3Root: 'ხვრიტ',aorType: 'weak' },   // ხვრეტს -> გახვრიტა
+    'წვრთნ':{ s2Root: 'წვრთნ',s3Root: 'წვრთნ',aorType: 'weak' },   // წვრთნის -> გაწვრთნა
+    'ჭყლეტ':{ s2Root: 'ჭყლიტ',s3Root: 'ჭყლიტ',aorType: 'weak' },   // ჭყლეტს -> გაჭყლიტა
+    'ფლეთ': { s2Root: 'ფლით', s3Root: 'ფლით', aorType: 'weak' },   // ფლეთს -> დაფლითა
+    'წყვეტ':{ s2Root: 'წყვიტ',s3Root: 'წყვიტ',aorType: 'weak' },   // წყვეტს -> გადაწყვიტა
+    'კვნეტ':{ s2Root: 'კვნიტ',s3Root: 'კვნიტ',aorType: 'weak' },   // კვნეტს -> მოკვნიტა
+    'სრეს': { s2Root: 'სრის', s3Root: 'სრის', aorType: 'weak' },   // სრესს -> გასრისა
+    'გლეჯ': { s2Root: 'გლიჯ', s3Root: 'გლიჯ', aorType: 'weak' },   // გლეჯს -> დაგლიჯა
+    'ხვეჭ': { s2Root: 'ხვიჭ', s3Root: 'ხვიჭ', aorType: 'weak' },   // ხვეჭს -> მოიხვიჭა
+    'წმენდ':{ s2Root: 'წმინდ',s3Root: 'წმინდ',aorType: 'weak' },   // წმენდს -> გაწმინდა
+    'ხვეტ': { s2Root: 'ხვეტ', s3Root: 'ხვეტ', aorType: 'weak' },   // ხვეტს -> დახვეტა (exception: keeps ე)
+    'კვეთ': { s2Root: 'კვეთ', s3Root: 'კვეთ', aorType: 'weak' },   // კვეთს -> გაკვეთა (exception: keeps ე)
+    'ტეხ':  { s2Root: 'ტეხ',  s3Root: 'ტეხ',  aorType: 'weak' },   // ტეხს -> გატეხა (exception: keeps ე)
+
+    // =========================================================================
+    // 4. STRONG AORIST VERBS (-ი in 1s/2s, -ა in Optative)
+    // =========================================================================
+    'ჭრ':   { s2Root: 'ჭერ',  s3Root: 'ჭრ',   aorType: 'strong' }, // ჭრის -> დავჭერი, დაჭრა, დავჭრა (opt)
+    'თქვ':  { s2Root: 'თქვ',  s3Root: 'თქვ',  aorType: 'strong', perfType: 'ამს' }, // თქვა -> ვთქვი, თქვას, უთქვამს
+    'ქმნ':  { s2Root: 'ქმენ', s3Root: 'ქმნ',  aorType: 'strong' }, // ქმნის -> შევქმენი, შექმნა, შექმნას
+    'ხსნ':  { s2Root: 'ხსენ', s3Root: 'ხსნ',  aorType: 'strong' }, // ხსნის -> გავხსენი, გახსნა, გახსნას
+    'გრძნ': { s2Root: 'გრძენ',s3Root: 'გრძნ', aorType: 'strong', aor3s: 'ო' }, // გრძნობს -> ვიგრძენი, იგრძნო
+    'ცნ':   { s2Root: 'ცან',  s3Root: 'ცნ',   aorType: 'strong' }, // იცნობს -> ვიცანი, იცნო
+    'პოვ':  { s2Root: 'პოვ',  s3Root: 'პოვ',  aorType: 'weak' },   // პოულობს -> ვიპოვე, იპოვა
+    'ყიდ':  { s2Root: 'ყიდ',  s3Root: 'ყიდ',  aorType: 'weak' },   // ყიდულობს -> ვიყიდე, იყიდა
+    'სწავლ':{ s2Root: 'სწავლ',s3Root: 'სწავლ',aorType: 'weak' },   // სწავლობს -> ვისწავლე, ისწავლა
+    'თხოვ': { s2Root: 'თხოვ', s3Root: 'თხოვ', aorType: 'weak' },   // თხოულობს -> ვითხოვე, ითხოვა
+
+    // =========================================================================
+    // 5. -ო 3s AORIST ENDING VERBS (Takes -ო instead of -ა in 3s Aorist)
+    // =========================================================================
+    'თბ':   { aor3s: 'ო' }, // ათბობს -> გაათბო
+    'შრ':   { aor3s: 'ო' }, // აშრობს -> გააშრო
+    'ქრ':   { aor3s: 'ო' }, // აქრობს -> ჩააქრო
+    'ლპ':   { aor3s: 'ო' }, // ალპობს -> დაალპო
+    'დნ':   { aor3s: 'ო' }, // ადნობს -> გაადნო
+    'ცხ':   { aor3s: 'ო' }, // აცხობს -> გამოაცხო
+    'რთ':   { aor3s: 'ო' }, // რთავს -> ჩართო
+    'თმ':   { aor3s: 'ო' }, // თმობს -> დათმო
+    'ცნობ': { aor3s: 'ო' }, // აცნობს -> გააცნო
+    'წყობ': { aor3s: 'ო' }, // აწყობს -> მოაწყო
+    'გმ':   { aor3s: 'ო' }, // გმობს -> დაგმო
+    'ზომ':  { aor3s: 'ო' }, // ზომავს -> გაზომა (keeps -ა)
+    'სპ':   { aor3s: 'ო' }, // სპობს -> მოსპო
+    'ტკბ':  { aor3s: 'ო' }, // ატკბობს -> დაატკბო
+    'ღობ':  { aor3s: 'ო' }, // ღობავს -> შემოღობა (keeps -ა)
+    'ყრ':   { aor3s: 'ო' }, // ყრის -> დაყარა (epenthetic -ა)
+    'ჩნ':   { aor3s: 'ო' }, // აჩენს -> გამოაჩინა (-ინ- stem)
+    'ცვ':   { aor3s: 'ო' }, // იცვამს -> ჩაიცვა (keeps -ა)
+
+    // =========================================================================
+    // 6. SUPPLETIVE / MULTI-STEM VERBS (Different stems by Series)
+    // =========================================================================
+    'ამბ':  { s2Root: 'თქვ',  s3Root: 'თქვ',  aorType: 'strong', perfType: 'ამს' }, // ამბობს -> თქვა -> უთქვამს
+    'კეთ':  { s2Root: 'ქნ',   s3Root: 'ქნ',   aorType: 'weak',   s2Ver: '' },        // აკეთებს -> ქნა -> უქნია
+    'ძლევ': { s2Root: 'ც',    s3Root: 'ც',    aorType: 'strong', s2Ver: 'ი' },       // აძლევს -> მისცა -> მიუცია
+    'სვამ': { s2Root: 'ლი',   s3Root: 'ლევ',  aorType: 'weak' },                     // სვამს -> დალია -> დაულევია
+    'ჭამ':  { s2Root: 'ჭამ',  s3Root: 'ჭამ',  aorType: 'weak',   perfType: 'ია' },  // ჭამს -> შეჭამა -> შეუჭამია (not -ამს!)
+    'დი':   { s2Root: 'ვიდ',  s3Root: 'სულ',  aorType: 'strong', s2Ver: '' },        // მიდის -> წავიდა -> წასულა
+    'რბ':   { s2Root: 'რბინ', s3Root: 'რბენ', aorType: 'weak' },                     // დარბის -> ირბინა -> ურბენია
+    'ჯდ':   { s2Root: 'ჯექ',  s3Root: 'მჯდარ',aorType: 'strong' },                   // ზის/ჯდება -> დაჯდა / ვიჯექი
+    'დგ':   { s2Root: 'დექ',  s3Root: 'მდგარ',aorType: 'strong' },                   // დგას/დგება -> დადგა / ვიდექი
+    'წვ':   { s2Root: 'წექ',  s3Root: 'მწოლარ',aorType: 'strong' },                  // წევს/წვება -> დაწვა / ვიწექი
+
+    // =========================================================================
+    // 7. CLASS 4 SPECIAL STEMS (Present preverbs / Future stem shifts)
+    // =========================================================================
+    'წონ':  { presPvKeep: true },                                                    // მოსწონს (keeps მო- in Present)
+    'ში':   { futRoot: 'შივდ', s2Root: 'შივდ', s3Root: 'შივ' },                      // შია -> მოშივდება -> მოშივდა -> მოსშივებია
+    'წყურ': { futRoot: 'წყურდ',s2Root: 'წყურდ',s3Root: 'წყურ' },                     // სწყურია -> მოსწყურდება -> მოსწყურდა
+    'ცივ':  { futRoot: 'ცივდ', s2Root: 'ცივდ', s3Root: 'ცივ' },                      // სცივა -> შესცივდება -> შესცივდა
+    'ხსოვ': { presVer3: 'ა',  futRoot: 'ხსომ', s2Root: 'ხსომ', s3Root: 'ხსომ' }      // ახსოვს (takes ა- in 3s!) -> ემახსოვრება
+};
+
+
 function executeConjugationEngine() {
     const root = document.getElementById('root').value.trim();
     const tsInput = document.getElementById('ts').value;
@@ -162,6 +266,8 @@ function executeConjugationEngine() {
     const ioObj = document.getElementById('io').value;
     const pvInput = document.getElementById('pv').value.trim();
     let ver = document.getElementById('versioner').value;
+    const isNeutral3IO = (ver === 'neutral_3io');
+    if (isNeutral3IO) ver = '';
 
     const wordEl = document.getElementById('word');
     const breakdownEl = document.getElementById('breakdown');
@@ -186,6 +292,20 @@ function executeConjugationEngine() {
 
        // 1. PREVERB SLOT (Active in Series I Future, Series II, and Series III)
     const pv = (series1Future.includes(screeve) || series2.includes(screeve) || series3.includes(screeve)) ? pvInput : '';     
+        // LEXICON LOOKUP & STEM RESOLUTION
+    const lex = VERB_LEXICON[root] || {};
+    let activeRoot = root;
+
+    if (series1Future.includes(screeve) && lex.futRoot) {
+        activeRoot = lex.futRoot;
+    } else if (series2.includes(screeve) && lex.s2Root) {
+        activeRoot = lex.s2Root;
+        if (lex.s2Ver !== undefined) ver = lex.s2Ver;
+    } else if (series3.includes(screeve) && lex.s3Root) {
+        activeRoot = lex.s3Root;
+    }
+
+    
     if (vClass === '2') {
         let pref = '';
         let passiveMarker = ''; // -დ- for suffix passives
@@ -300,6 +420,10 @@ function executeConjugationEngine() {
         }
 
         const rootSlot = root + passiveMarker;
+            // Automatic ჰ- / ს- 3rd-person IO prefix when version vowel is empty (Ø) and Subject is 3rd person
+    if ((ioObj === '3s' || ioObj === '3p') && pref === '' && ver === '' && (subj === '3s' || subj === '3p')) {
+        pref = getThirdPersonIOMarker(activeRoot || root);
+    }
         const slots = [pv, pref, ver, rootSlot, ts, formant, suffix];
         wordEl.textContent = slots.join('');
         breakdownEl.textContent = slots.map(s => s === '' ? 'Ø' : s).join(' - ');
@@ -370,21 +494,21 @@ function executeConjugationEngine() {
             // Versioner & Thematic Suffix rules for Class 3
             if (series1Present.includes(screeve)) {
                 ts = tsInput;
-                if ((ioObj === '3s' || ioObj === '3p') && ver === '') {
-                    ver = 'უ';
-                }
+if ((ioObj === '3s' || ioObj === '3p') && ver === '' && !isNeutral3IO) {
+    ver = 'უ';
+}
             } else if (series1Future.includes(screeve)) {
                 // Future sub-series takes ი- (or უ- for 3IO) + -ებ thematic suffix
                 ts = 'ებ';
-                if (ver === '') {
-                    ver = (ioObj === '3s' || ioObj === '3p') ? 'უ' : 'ი';
-                }
+if (ver === '') {
+    ver = ((ioObj === '3s' || ioObj === '3p') && !isNeutral3IO) ? 'უ' : 'ი';
+}
             } else if (series2.includes(screeve)) {
                 // Series II drops thematic suffix and takes ი- (or უ- for 3IO)
                 ts = '';
-                if (ver === '') {
-                    ver = (ioObj === '3s' || ioObj === '3p') ? 'უ' : 'ი';
-                }
+if (ver === '') {
+    ver = ((ioObj === '3s' || ioObj === '3p') && !isNeutral3IO) ? 'უ' : 'ი';
+}
             }
 
             // Phonological rule: 1st-person ვ- drops before უ- or ო-
@@ -426,6 +550,11 @@ function executeConjugationEngine() {
                 else if (subj === '3p') suffix = 'ონ';
             }
         }
+
+    // Automatic ჰ- / ს- 3rd-person IO prefix when version vowel is empty (Ø) and Subject is 3rd person
+    if ((ioObj === '3s' || ioObj === '3p') && pref === '' && ver === '' && (subj === '3s' || subj === '3p')) {
+        pref = getThirdPersonIOMarker(activeRoot || root);
+    }
 
         const slots = [medialPv, pref, ver, root, ts, formant, suffix];
         wordEl.textContent = slots.join('');
@@ -675,7 +804,7 @@ function executeConjugationEngine() {
 
         if (subj === '2p') needsPluralT = true;
 
-        if ((ioObj === '3s' || ioObj === '3p') && ver === '') {
+        if ((ioObj === '3s' || ioObj === '3p') && ver === '' && !isNeutral3IO) {
             ver = 'უ';
         }
     }
@@ -724,8 +853,7 @@ function executeConjugationEngine() {
         }
     }
     else if (screeve === 'aor') {
-        // Infer strong aorist (-ი / -ა) for -ი thematic verbs (e.g., ჭრის -> დაჭერი), weak (-ე / -ა) otherwise
-        const isStrong = (tsInput === 'ი');
+        const isStrong = lex.aorType ? (lex.aorType === 'strong') : (tsInput === 'ი');
         const baseVowel = isStrong ? 'ი' : 'ე';
 
         if (subj === '1s' || subj === '2s') {
@@ -733,15 +861,13 @@ function executeConjugationEngine() {
         } else if (subj === '1p' || subj === '2p') {
             suffix = baseVowel + 'თ';
         } else if (subj === '3s') {
-            // Note: -ებ verbs take -ა (ააშენა), while -ავ/-ამ/-ობ/strong often take -ა or -ო (დახატა, დაათბო)
-            suffix = 'ა';
+            suffix = lex.aor3s || 'ა';
         } else if (subj === '3p') {
             suffix = 'ეს';
         }
     }
     else if (screeve === 'opt') {
-        // Optative: -ო for weak verbs, -ა for strong (-ი TS) verbs
-        const isStrong = (tsInput === 'ი');
+        const isStrong = lex.aorType ? (lex.aorType === 'strong') : (tsInput === 'ი');
         const optVowel = isStrong ? 'ა' : 'ო';
 
         if (subj === '1s' || subj === '2s') {
@@ -753,13 +879,14 @@ function executeConjugationEngine() {
         } else if (subj === '3p') {
             suffix = optVowel + 'ნ';
         }
-     }
+    }
+
           else if (series3.includes(screeve)) {
         const gramSubj = (doObj === 'none') ? '3s' : doObj;
         if (screeve === 'perf') {
             // -ავ and -ამ verbs take -ს (დამიხატავს), others take -ია (დამიწერია, ამიშენებია)
-            if (tsInput === 'ავ' || tsInput === 'ამ') {
-                formant = '';
+              const usesSPerf = lex.perfType ? (lex.perfType === 'ამს') : (tsInput === 'ავ' || tsInput === 'ამ');
+            if (usesSPerf) {
                 if (gramSubj === '3s' || gramSubj === '3p') {
                     suffix = needsPluralT ? 'თ' : 'ს';
                 } else if (gramSubj === '1s' || gramSubj === '2s') {
@@ -801,6 +928,10 @@ function executeConjugationEngine() {
     }
 
     // 5. ASSEMBLE & RENDER
+        // Automatic ჰ- / ს- 3rd-person IO prefix when version vowel is empty (Ø) and Subject is 3rd person
+    if ((ioObj === '3s' || ioObj === '3p') && pref === '' && ver === '' && (subj === '3s' || subj === '3p')) {
+        pref = getThirdPersonIOMarker(activeRoot || root);
+    }
     const slots = [pv, pref, ver, root, ts, formant, suffix];
     const finalWord = slots.join('');
     const breakdownStr = slots.map(s => s === '' ? 'Ø' : s).join(' - ');
