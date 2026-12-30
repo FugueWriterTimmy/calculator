@@ -61,7 +61,7 @@
 
             <!-- SCREEVES -->
             <div>
-                <label>Screeve</label>
+                <label>Screeve Configuration</label>
                 <select id="screeve" size="11" style="height: 265px;">
                     <optgroup label="Series I (Present Sub-Series)">
                         <option value="pres" selected>Present Indicative</option>
@@ -87,7 +87,7 @@
 
             <!-- ARGUMENTS -->
             <div>
-                <label>Subject</label>
+                <label>Subject Actant</label>
                 <select id="subj">
                     <option value="1s">I (1s)</option><option value="1p">We (1p)</option>
                     <option value="2s">You (2s)</option><option value="2p">You Pl (2p)</option>
@@ -101,7 +101,7 @@
                     <option value="2s">You (2s)</option><option value="2p">You Pl (2p)</option>
                 </select>
 
-                <label>Preverb</label>
+                <label>Preverb Token</label>
                 <input type="text" id="pv" value="" placeholder="e.g. და, გა, მო">
             </div>
 
@@ -115,7 +115,7 @@
                     <option value="3s">To Him/Her (3s)</option><option value="3p">To Them (3p)</option>
                 </select>
 
-                <label>Version Vowel</label>
+                <label>Version Vowel Slot</label>
                 <select id="versioner">
                     <option value="">None (Ø)</option>
                     <option value="ა">a- (Objective / Active)</option>
@@ -129,7 +129,7 @@
     </form>
 
     <div class="btn-row">
-        <button type="button" class="btn-calc" onclick="executeConjugationEngine()">Conjugate!</button>
+        <button type="button" class="btn-calc" onclick="executeConjugationEngine()">Compute Morphotactics</button>
         <button type="button" class="btn-util" id="btn-copy" onclick="copyResultToClipboard()">Copy Word</button>
         <button type="button" class="btn-util" onclick="resetEngineFields()">Reset Fields</button>
     </div>
@@ -883,29 +883,38 @@ if (ver === '') {
 
           else if (series3.includes(screeve)) {
         const gramSubj = (doObj === 'none') ? '3s' : doObj;
-        if (screeve === 'perf') {
+          if (screeve === 'perf') {
             // -ავ and -ამ verbs take -ს (დამიხატავს), others take -ია (დამიწერია, ამიშენებია)
-              const usesSPerf = lex.perfType ? (lex.perfType === 'ამს') : (tsInput === 'ავ' || tsInput === 'ამ');
+            const usesSPerf = lex.perfType ? (lex.perfType === 'ამს') : (tsInput === 'ავ' || tsInput === 'ამ');
             if (usesSPerf) {
+                formant = '';
                 if (gramSubj === '3s' || gramSubj === '3p') {
                     suffix = needsPluralT ? 'თ' : 'ს';
-                } else if (gramSubj === '1s' || gramSubj === '2s') {
+                } else if (gramSubj === '1s') {
                     suffix = 'ვარ';
-                } else if (gramSubj === '1p' || gramSubj === '2p') {
+                } else if (gramSubj === '1p') {
                     suffix = 'ვართ';
+                } else if (gramSubj === '2s') {
+                    suffix = 'ხარ';
+                } else if (gramSubj === '2p') {
+                    suffix = 'ხართ';
                 }
             } else {
                 formant = 'ი';
                 if (gramSubj === '3s' || gramSubj === '3p') {
                     suffix = needsPluralT ? 'ათ' : 'ა';
-                } else if (gramSubj === '1s' || gramSubj === '2s') {
+                } else if (gramSubj === '1s') {
                     suffix = 'ვარ';
-                } else if (gramSubj === '1p' || gramSubj === '2p') {
+                } else if (gramSubj === '1p') {
                     suffix = 'ვართ';
+                } else if (gramSubj === '2s') {
+                    suffix = 'ხარ';
+                } else if (gramSubj === '2p') {
+                    suffix = 'ხართ';
                 }
             }
-        } 
-          else if (screeve === 'plup') {
+        }
+        else if (screeve === 'plup') {
             formant = (tsInput === 'ებ') ? 'ინ' : '';
             if (gramSubj === '3s' || gramSubj === '3p') {
                 suffix = needsPluralT ? 'ათ' : 'ა';
