@@ -424,7 +424,7 @@ function executeConjugationEngine() {
     if ((ioObj === '3s' || ioObj === '3p') && pref === '' && ver === '' && (subj === '3s' || subj === '3p')) {
         pref = getThirdPersonIOMarker(activeRoot || root);
     }
-        const slots = [pv, pref, ver, rootSlot, ts, formant, suffix];
+        const slots = [pv, pref, ver, activeRoot, ts, formant, suffix];
         wordEl.textContent = slots.join('');
         breakdownEl.textContent = slots.map(s => s === '' ? 'Ø' : s).join(' - ');
         const seriesLabel = series3.includes(screeve) ? 'Series III' : (series2.includes(screeve) ? 'Series II' : 'Series I');
@@ -556,7 +556,7 @@ if (ver === '') {
         pref = getThirdPersonIOMarker(activeRoot || root);
     }
 
-        const slots = [medialPv, pref, ver, root, ts, formant, suffix];
+        const slots = [medialPv, pref, ver, activeRoot, ts, formant, suffix];
         wordEl.textContent = slots.join('');
         breakdownEl.textContent = slots.map(s => s === '' ? 'Ø' : s).join(' - ');
         const seriesLabel = series3.includes(screeve) ? 'Series III' : (series2.includes(screeve) ? 'Series II' : 'Series I');
@@ -727,7 +727,7 @@ if (ver === '') {
         // Preverb applies in Future, Series II, and Series III (or if present-stem preverb like მო- in მოსწონს)
         const activePv = (series1Future.includes(screeve) || series2.includes(screeve) || series3.includes(screeve)) ? pvInput : '';
 
-        const slots = [activePv, pref, ver, root, ts, formant, suffix];
+        const slots = [activePv, pref, ver, activeRoot, ts, formant, suffix];
         wordEl.textContent = slots.join('');
         breakdownEl.textContent = slots.map(s => s === '' ? 'Ø' : s).join(' - ');
         const seriesLabel = series3.includes(screeve) ? 'Series III' : (series2.includes(screeve) ? 'Series II' : 'Series I');
@@ -932,7 +932,7 @@ if (ver === '') {
     if ((ioObj === '3s' || ioObj === '3p') && pref === '' && ver === '' && (subj === '3s' || subj === '3p')) {
         pref = getThirdPersonIOMarker(activeRoot || root);
     }
-    const slots = [pv, pref, ver, root, ts, formant, suffix];
+    const slots = [pv, pref, ver, activeRoot, ts, formant, suffix];
     const finalWord = slots.join('');
     const breakdownStr = slots.map(s => s === '' ? 'Ø' : s).join(' - ');
 
