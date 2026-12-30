@@ -772,27 +772,23 @@ if (ver === '') {
         return;
     }
 
-	
-
-
-    // 2. THEMATIC SUFFIX SLOT
+     // 2. THEMATIC SUFFIX SLOT
     let ts = tsInput;
     const evToIScreeves = ['aor', 'opt', 'plup', 'perf_sub'];
 
     if (tsInput === 'ევ' && evToIScreeves.includes(screeve)) {
         ts = 'ი';
-    } else if ((tsInput === 'ულობ' || lex.futType === 'ulob') && screeve === 'fut') {
+    } else if (tsInput === 'ულობ' && screeve === 'fut') {
         ts = 'ი';
     } else if (
         series2.includes(screeve) ||
-        ((tsInput === 'ულობ' || lex.futType === 'ulob') && (screeve === 'cond' || screeve === 'fut_sub' || series3.includes(screeve)))
+        (screeve === 'perf' && tsInput === 'ი') ||
+        (tsInput === 'ულობ' && (screeve === 'cond' || screeve === 'fut_sub' || series3.includes(screeve)))
     ) {
         ts = '';
     } else if (screeve === 'plup' || screeve === 'perf_sub') {
         ts = (tsInput === 'ებ') ? 'ებ' : '';
     }
-
-
 
     // 3. AGREEMENT RESOLUTION (With Series III Inversion)
     let pref = '';
