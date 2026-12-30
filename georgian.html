@@ -939,28 +939,30 @@ if (ver === '') {
                 formant = '';
                 if (gramSubj === '3s' || gramSubj === '3p') {
                     suffix = needsPluralT ? 'თ' : 'ს';
-                } else if (gramSubj === '1s') {
-                    suffix = 'ვარ';
-                } else if (gramSubj === '1p') {
-                    suffix = 'ვართ';
-                } else if (gramSubj === '2s') {
-                    suffix = 'ხარ';
-                } else if (gramSubj === '2p') {
-                    suffix = 'ხართ';
-                }
+                    } else if (gramSubj === '1s') {
+                        suffix = needsPluralT ? 'ვართ' : 'ვარ';
+                    } else if (gramSubj === '1p') {
+                        suffix = 'ვართ';
+                    } else if (gramSubj === '2s') {
+                        suffix = needsPluralT ? 'ხართ' : 'ხარ';
+                    } else if (gramSubj === '2p') {
+                        suffix = 'ხართ';
+              }
+
             } else {
                 formant = 'ი';
                 if (gramSubj === '3s' || gramSubj === '3p') {
                     suffix = needsPluralT ? 'ათ' : 'ა';
-                } else if (gramSubj === '1s') {
-                    suffix = 'ვარ';
-                } else if (gramSubj === '1p') {
-                    suffix = 'ვართ';
-                } else if (gramSubj === '2s') {
-                    suffix = 'ხარ';
-                } else if (gramSubj === '2p') {
-                    suffix = 'ხართ';
-                }
+              } else if (gramSubj === '1s') {
+                  suffix = needsPluralT ? 'ვართ' : 'ვარ';
+              } else if (gramSubj === '1p') {
+                  suffix = 'ვართ';
+              } else if (gramSubj === '2s') {
+                  suffix = needsPluralT ? 'ხართ' : 'ხარ';
+              } else if (gramSubj === '2p') {
+                  suffix = 'ხართ';
+              }
+
             }
         }
         else if (screeve === 'plup') {
