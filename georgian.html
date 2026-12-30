@@ -597,10 +597,6 @@ if (ver === '') {
             }
         } else if (series1Future.includes(screeve) || series2.includes(screeve)) {
             if (ver === '') ver = 'ე';
-        } else if (series3.includes(screeve)) {
-            if (ver === '') {
-                ver = (gramIO === '3s' || gramIO === '3p') ? 'უ' : '';
-            }
         }
 
         // If grammatical Subject (Logical DO) is 1st person and gramIO is 3rd person, ვ- appears
@@ -723,6 +719,9 @@ if (ver === '') {
             } else if (gramSubj === '2p') {
                 suffix = 'ეთ';
             }
+        }
+        if ((gramIO === '3s' || gramIO === '3p') && pref === '' && ver === '' && (gramSubj === '3s' || gramSubj === '3p')) {
+            pref = getThirdPersonIOMarker(activeRoot);
         }
 
         // Preverb applies in Future, Series II, and Series III (or if present-stem preverb like მო- in მოსწონს)
