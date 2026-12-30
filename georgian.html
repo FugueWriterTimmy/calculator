@@ -47,6 +47,7 @@
                     <option value="ობ">ob (თამაშ-ობ-ს)</option>
                     <option value="ამ">am (აბამ-ს)</option>
                     <option value="ევ">ev (არკვევ-ს)</option>
+                    <option value="ულობ">ulob (ყიდ-ულობ-ს)</option>
 
                 </select>
 
@@ -738,18 +739,23 @@ if (ver === '') {
 	
 
 
-         // 2. THEMATIC SUFFIX SLOT
+    // 2. THEMATIC SUFFIX SLOT
     let ts = tsInput;
     const evToIScreeves = ['aor', 'opt', 'plup', 'perf_sub'];
 
     if (tsInput === 'ევ' && evToIScreeves.includes(screeve)) {
         ts = 'ი';
-    } else if (series2.includes(screeve)) {
+    } else if (tsInput === 'ულობ' && screeve === 'fut') {
+        ts = 'ი';
+    } else if (
+        series2.includes(screeve) ||
+        (tsInput === 'ულობ' && (screeve === 'cond' || screeve === 'fut_sub' || series3.includes(screeve)))
+    ) {
         ts = '';
     } else if (screeve === 'plup' || screeve === 'perf_sub') {
-        // -ებ stays in Pluperfect/Perf Subj (e.g., ამეშენებინა); others drop
         ts = (tsInput === 'ებ') ? 'ებ' : '';
     }
+
 
 
     // 3. AGREEMENT RESOLUTION (With Series III Inversion)
@@ -823,7 +829,7 @@ if (ver === '') {
         if (subj === '3s') {
             suffix = needsPluralT ? 'თ' : 'ს';
         } else if (subj === '3p') {
-            suffix = (tsInput === 'ი') ? 'ან' : 'ენ';
+            suffix = (ts === 'ი') ? 'ან' : 'ენ';
         } else if (needsPluralT) {
             suffix = 'თ';
         }
