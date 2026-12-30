@@ -808,12 +808,14 @@ if (ver === '') {
             pref = 'ვ';
         }
 
-        if (subj === '2p') needsPluralT = true;
+         if (subj === '2p') needsPluralT = true;
 
         if ((ioObj === '3s' || ioObj === '3p') && ver === '' && !isNeutral3IO) {
             ver = 'უ';
+        } else if (tsInput === 'ულობ' && ver === '' && !isNeutral3IO && (series1Future.includes(screeve) || series2.includes(screeve))) {
+            ver = 'ი';
         }
-    }
+   }
 
     const nextChar = ver || root[0] || '';
     if (pref === 'ვ' && (nextChar === 'უ' || nextChar === 'ო')) {
