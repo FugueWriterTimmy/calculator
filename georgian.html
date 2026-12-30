@@ -537,8 +537,10 @@ function executeConjugationEngine() {
             // Versioner & Thematic Suffix rules for Class 3
             if (series1Present.includes(screeve)) {
                 ts = tsInput;
-if ((ioObj === '3s' || ioObj === '3p') && ver === '' && !isNeutral3IO) {
-    ver = 'უ';
+        if ((ioObj === '3s' || ioObj === '3p') && ver === '' && !isNeutral3IO) {
+            ver = 'უ';
+        } else if (ver === 'უ' && ['1s', '1p', '2s', '2p'].includes(ioObj)) {
+            ver = 'ი';
 }
             } else if (series1Future.includes(screeve)) {
                 // Future sub-series takes ი- (or უ- for 3IO) + -ებ thematic suffix
@@ -853,6 +855,8 @@ if (ver === '') {
 
         if ((ioObj === '3s' || ioObj === '3p') && ver === '' && !isNeutral3IO) {
             ver = 'უ';
+        } else if (ver === 'უ' && ['1s', '1p', '2s', '2p'].includes(ioObj)) {
+            ver = 'ი';
         } else if ((tsInput === 'ულობ' || lex.futType === 'ulob') && ver === '' && !isNeutral3IO && (series1Future.includes(screeve) || series2.includes(screeve))) {
             ver = 'ი';
         }
