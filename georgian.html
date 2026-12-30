@@ -37,6 +37,9 @@
         --btn-copy-bg: #e0f2fe;
         --shadow: rgba(0, 0, 0, 0.08);
     }
+	    body.light-mode #word {
+        text-shadow: none;
+    }
 
     body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg-body); color: var(--text-main); padding: 30px; margin: 0; transition: background 0.25s, color 0.25s; }
     .app { max-width: 1100px; margin: auto; background: var(--bg-card); padding: 40px; border-radius: 12px; box-shadow: 0 8px 32px var(--shadow); border: 1px solid var(--border-color); transition: background 0.25s, border-color 0.25s; position: relative; }
