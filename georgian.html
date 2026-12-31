@@ -313,18 +313,20 @@ function executeConjugationEngine() {
         metaEl.textContent = "Error: Please enter a verb root.";
         return;
     }
-
-        const series1Present = ['pres', 'impf', 'pres_sub'];
+    const series1Present = ['pres', 'impf', 'pres_sub'];
     const series1Future = ['fut', 'cond', 'fut_sub'];
     const series2 = ['aor', 'opt'];
     const series3 = ['perf', 'plup', 'perf_sub'];
+
+    // Series III always overrides Series I/II versioners with its own inversion/participle versioner
+    if (series3.includes(screeve)) {
+        ver = '';
+    }
 
     if ((vClass !== '1' && vClass !== '2' && vClass !== '3' && vClass !== '4') || (!series1Present.includes(screeve) && !series1Future.includes(screeve) && !series2.includes(screeve) && !series3.includes(screeve))) {
         metaEl.textContent = "Scope Notice: Invalid screeve or verb class.";
         return;
     }
-
-
 
        // 1. PREVERB SLOT (Active in Series I Future, Series II, and Series III)
     const pv = (series1Future.includes(screeve) || series2.includes(screeve) || series3.includes(screeve)) ? pvInput : '';     
