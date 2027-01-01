@@ -19,9 +19,10 @@
         --btn-util-bg: #29292e;
         --btn-copy-bg: #1a2f30;
         --shadow: rgba(0, 0, 0, 0.4);
+        --word-glow: 0 0 20px rgba(0, 173, 181, 0.25);
     }
 
-    body.light-mode {
+    body.theme-light {
         --bg-body: #f4f5f7;
         --bg-card: #ffffff;
         --bg-input: #f9fafb;
@@ -29,30 +30,103 @@
         --border-util: #cbd5e1;
         --text-main: #1f2937;
         --text-label: #4b5563;
-        --text-word: #000000;
+        --text-word: #111827;
         --text-muted: #6b7280;
         --accent: #008c95;
         --accent-hover: #00727a;
         --btn-util-bg: #e5e7eb;
         --btn-copy-bg: #e0f2fe;
         --shadow: rgba(0, 0, 0, 0.08);
-    }
-        body.light-mode #word {
-        text-shadow: none;
+        --word-glow: none;
     }
 
+    /* 🇬🇪 SAKARTVELO (Crisp White & Georgian Flag Crimson) */
+    body.theme-sakartvelo {
+        --bg-body: #f8f5f5;
+        --bg-card: #ffffff;
+        --bg-input: #fdfafa;
+        --border-color: #e6d5d5;
+        --border-util: #d8bcbc;
+        --text-main: #2b1414;
+        --text-label: #6e3535;
+        --text-word: #b8001f;
+        --text-muted: #8a5a5a;
+        --accent: #d90429;
+        --accent-hover: #a8001d;
+        --btn-util-bg: #f3e6e6;
+        --btn-copy-bg: #ffe5e9;
+        --shadow: rgba(217, 4, 41, 0.1);
+        --word-glow: none;
+    }
+
+    /* 🌲 FOREST (Soft Sage & Botanical Emerald) */
+    body.theme-forest {
+        --bg-body: #eef5f0;
+        --bg-card: #ffffff;
+        --bg-input: #f5faf6;
+        --border-color: #cce0d1;
+        --border-util: #b4d1bc;
+        --text-main: #1b3324;
+        --text-label: #3d634b;
+        --text-word: #144528;
+        --text-muted: #62856f;
+        --accent: #2d8a56;
+        --accent-hover: #216b42;
+        --btn-util-bg: #e1efe5;
+        --btn-copy-bg: #d4f0de;
+        --shadow: rgba(45, 138, 86, 0.1);
+        --word-glow: none;
+    }
+
+    /* 🍷 SAPERAVI (Deep Georgian Wine & Warm Parchment) */
+    body.theme-saperavi {
+        --bg-body: #180d12;
+        --bg-card: #26141c;
+        --bg-input: #1c0f15;
+        --border-color: #3d202d;
+        --border-util: #542d3e;
+        --text-main: #f3e8ec;
+        --text-label: #c9a6b3;
+        --text-word: #ffffff;
+        --text-muted: #966f7e;
+        --accent: #d64572;
+        --accent-hover: #b8325c;
+        --btn-util-bg: #361c28;
+        --btn-copy-bg: #451d2e;
+        --shadow: rgba(0, 0, 0, 0.5);
+        --word-glow: 0 0 20px rgba(214, 69, 114, 0.3);
+    }
+
+    /* 🌅 TBILISI SUNSET (Slate Navy & Warm Amber Gold) */
+    body.theme-sunset {
+        --bg-body: #141824;
+        --bg-card: #1e2436;
+        --bg-input: #161b29;
+        --border-color: #2e3752;
+        --border-util: #3f4b6e;
+        --text-main: #e6eaf5;
+        --text-label: #9aa6c7;
+        --text-word: #ffffff;
+        --text-muted: #727fa3;
+        --accent: #f59e0b;
+        --accent-hover: #d97706;
+        --btn-util-bg: #283047;
+        --btn-copy-bg: #3b2f1e;
+        --shadow: rgba(0, 0, 0, 0.45);
+        --word-glow: 0 0 20px rgba(245, 158, 11, 0.25);
+    }
 
     body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg-body); color: var(--text-main); padding: 30px; margin: 0; transition: background 0.25s, color 0.25s; }
     .app { max-width: 1100px; margin: auto; background: var(--bg-card); padding: 40px; border-radius: 12px; box-shadow: 0 8px 32px var(--shadow); border: 1px solid var(--border-color); transition: background 0.25s, border-color 0.25s; position: relative; }
-    .theme-toggle { position: absolute; top: 24px; right: 24px; padding: 8px 14px; font-size: 0.85em; border-radius: 6px; background: var(--btn-util-bg); color: var(--text-main); border: 1px solid var(--border-util); cursor: pointer; text-transform: none; letter-spacing: 0.5px; }
-    .theme-toggle:hover { border-color: var(--accent); color: var(--accent); }
+    .theme-selector { position: absolute; top: 24px; right: 24px; width: auto; margin-top: 0; padding: 8px 12px; font-size: 0.85em; border-radius: 6px; background: var(--btn-util-bg); color: var(--text-main); border: 1px solid var(--border-util); cursor: pointer; font-weight: 600; }
+    .theme-selector:hover, .theme-selector:focus { border-color: var(--accent); outline: none; }
     h1 { text-align: center; color: var(--accent); margin-bottom: 30px; font-weight: 300; letter-spacing: 2px; }
     .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
     label { display: block; margin-top: 15px; font-weight: 600; color: var(--text-label); font-size: 0.8em; text-transform: uppercase; letter-spacing: 1px; }
     select, input { width: 100%; padding: 12px; margin-top: 6px; border: 2px solid var(--border-color); border-radius: 6px; background: var(--bg-input); color: var(--text-word); box-sizing: border-box; font-size: 14px; transition: border-color 0.2s, background 0.25s, color 0.25s; }
     select:focus, input:focus { border-color: var(--accent); outline: none; }
     .output-container { margin-top: 40px; text-align: center; padding: 40px; background: var(--bg-input); border-radius: 8px; border: 2px solid var(--accent); position: relative; transition: background 0.25s; }
-    #word { font-size: 56px; color: var(--text-word); font-weight: bold; text-shadow: 0 0 20px rgba(0,173,181,0.25); min-height: 75px; }
+    #word { font-size: 56px; color: var(--text-word); font-weight: bold; text-shadow: var(--word-glow); min-height: 75px; }
     .btn-row { display: flex; gap: 15px; margin-top: 30px; }
     button { flex: 2; padding: 18px; border: none; border-radius: 6px; cursor: pointer; font-size: 1.2em; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; transition: background 0.2s, transform 0.1s; }
     .btn-calc { background: var(--accent); color: #ffffff; }
@@ -65,11 +139,19 @@
     #meta-info { font-size: 13px; color: var(--accent); margin-top: 15px; font-family: monospace; }
     optgroup { background: var(--bg-card); color: var(--accent); }
 </style>
+
 </head>
 <body>
 
 <div class="app">
-  <button type="button" class="theme-toggle" id="theme-btn" onclick="toggleTheme()">☀️ Light Mode</button>
+<select id="themeSelect" class="theme-selector" onchange="applyTheme(this.value)">
+    <option value="dark">🌑 Dark</option>
+    <option value="light">☀️ Light</option>
+    <option value="sakartvelo">🇬🇪 Sakartvelo</option>
+    <option value="forest">🌲 Forest</option>
+    <option value="saperavi">🍷 Saperavi</option>
+    <option value="sunset">🌅 Tbilisi Sunset</option>
+</select>
     <h1>GEORGIAN VERB CONJUGATOR</h1>
     
     <form id="conjugatorForm">
@@ -1017,20 +1099,21 @@ function resetEngineFields() {
     document.getElementById('breakdown').textContent = 'PV - PREF - VER - ROOT - TS - FORMANT - SUFFIX';
     document.getElementById('meta-info').textContent = 'Engine Neutral';
 }
-function toggleTheme() {
-    const isLight = document.body.classList.toggle('light-mode');
-    const btn = document.getElementById('theme-btn');
-    btn.textContent = isLight ? '🌙 Dark Mode' : '☀️ Light Mode';
-    localStorage.setItem('verbEngineTheme', isLight ? 'light' : 'dark');
+function applyTheme(themeName) {
+    document.body.classList.remove('theme-light', 'theme-sakartvelo', 'theme-forest', 'theme-saperavi', 'theme-sunset');
+    if (themeName && themeName !== 'dark') {
+        document.body.classList.add('theme-' + themeName);
+    }
+    localStorage.setItem('verbEngineTheme', themeName);
 }
 
-if (localStorage.getItem('verbEngineTheme') === 'light') {
-    document.body.classList.add('light-mode');
-    window.addEventListener('DOMContentLoaded', () => {
-        const btn = document.getElementById('theme-btn');
-        if (btn) btn.textContent = '🌙 Dark Mode';
-    });
-}
+const savedTheme = localStorage.getItem('verbEngineTheme') || 'dark';
+applyTheme(savedTheme);
+window.addEventListener('DOMContentLoaded', () => {
+    const sel = document.getElementById('themeSelect');
+    if (sel) sel.value = savedTheme;
+});
+
 
 </script>
 </body>
